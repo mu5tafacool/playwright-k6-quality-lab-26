@@ -12,6 +12,7 @@ export default defineConfig({
     ['list'],
     ['html', { open: 'never' }],
     ['json', { outputFile: 'test-results/results.json' }],
+    ['./src/reporters/step-timeline-reporter.ts', { top: 5 }],
   ],
   use: {
     baseURL: env.baseUrl,
