@@ -1,0 +1,7 @@
+# Local system under test. QuickPizza is Grafana's open-source demo app (AGPL-3.0).
+services:
+  quickpizza:
+    image: ghcr.io/grafana/quickpizza-local:latest
+    container_name: quickpizza
+    ports:
+      - '3333:3333'
