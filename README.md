@@ -1,1 +1,142 @@
 # playwright-k6-quality-lab-26
+
+[![CI](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/actions/workflows/ci.yml/badge.svg)](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/actions/workflows/ci.yml)
+
+A test automation portfolio project: a **Playwright + TypeScript** framework for UI and API
+testing, with performance tests (k6) and AI failure triage on the roadmap.
+
+The system under test is [QuickPizza](https://github.com/grafana/quickpizza), an open-source demo
+app by Grafana, running locally in Docker. Nothing in this repo touches a real production system.
+
+## What it shows
+
+- **Page Object Model** with one base class, reusable components and every locator in one place
+- **Fixture-based tests**: pages, API clients, users and signed-in sessions are injected, never
+  built inside a spec
+- **Role-based sessions**: guest, user and admin through `storageState`, plus API sign-in with
+  an identity check (QuickPizza silently accepts unknown tokens, so the suite verifies who it
+  is logged in as)
+- **UI and API tests** sharing one typed API client
+- **Negative and security-minded API checks**: cross-user access, token handling, no user
+  enumeration on login
+- **Known app bug documented as a test** (`test.fail()`) and tracked in
+  [issue #3](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/3)
+- **Custom step timeline reporter**: slowest steps, flaky tests and a per-step timeline for
+  every failure, written to the GitHub Actions job summary
+- **Log redaction**: tokens, passwords and cookies are masked in debug output
+- **CI on every pull request**: typecheck, Prettier, the full suite, HTML report as an artifact.
+  `main` is protected and only accepts green pull requests
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Tests
+    UI[UI specs<br/>guest · user · admin · mobile]
+    API[API specs<br/>users · ratings · pizza · catalog]
+    Setup[auth.setup<br/>saves sessions]
+  end
+
+  subgraph Framework["src/"]
+    Fixtures[baseTest fixtures<br/>role · pages · users · clients]
+    Pages[Page objects<br/>BasePage → Home / Login / Admin]
+    Components[Components<br/>RecommendationCard]
+    Client[QuickPizzaClient<br/>typed API wrapper]
+    Utils[step decorator · matchers<br/>redact · logger · user factory]
+    Reporter[Step timeline reporter]
+  end
+
+  App[(QuickPizza<br/>Docker :3333)]
+
+  UI --> Fixtures
+  API --> Fixtures
+  Setup --> Pages
+  Fixtures --> Pages
+  Fixtures --> Client
+  Pages --> Components
+  Pages --> Utils
+  Client --> Utils
+  Pages -->|browser| App
+  Client -->|HTTP| App
+  Tests -.results.-> Reporter
+```
+
+## Quick start
+
+Requirements: Node.js 20+, Docker.
+
+```bash
+npm ci
+npx playwright install chromium
+npm run app:up        # starts QuickPizza on http://localhost:3333
+npx playwright test   # all projects
+npm run report        # opens the HTML report
+```
+
+Copy `.env.example` to `.env` only if you need to change the defaults.
+
+### Useful commands
+
+| Command                                      | What it does                         |
+| -------------------------------------------- | ------------------------------------ |
+| `npm run test:api`                           | API tests only                       |
+| `npm run test:ui`                            | Desktop UI tests                     |
+| `npx playwright test --project=mobile`       | Guest journeys on a Pixel 7 viewport |
+| `npx playwright test --headed --workers=1`   | Watch the browser                    |
+| `npx playwright test --ui`                   | Playwright UI mode                   |
+| `npx playwright test --repeat-each=10`       | Flakiness check                      |
+| `DEBUG=qa npx playwright test --project=api` | API debug logs (secrets redacted)    |
+| `TEST_ENV=local\|ci\|remote`                 | Timeout profile                      |
+
+## Test projects
+
+| Project        | Folder               | Notes                                              |
+| -------------- | -------------------- | -------------------------------------------------- |
+| `setup`        | `tests/setup`        | Logs in through the UI and saves user/admin state  |
+| `ui`           | `tests/ui`           | Guest and per-test signed-in users, Desktop Chrome |
+| `ui-signed-in` | `tests/ui/signed-in` | Starts from a saved admin session                  |
+| `mobile`       | `tests/ui/guest`     | Same guest journeys on Pixel 7                     |
+| `api`          | `tests/api`          | HTTP only, no browser                              |
+
+## Project structure
+
+```text
+src/
+  api/          typed QuickPizza client and response types
+  components/   reusable UI parts (RecommendationCard)
+  config/       env and timeout profiles
+  data/         test data factories (unique users, tokens)
+  fixtures/     baseTest (fixtures and options) and custom matchers
+  flows/        multi-step flows (API sign-in + identity check)
+  pages/        page objects on top of BasePage
+  reporters/    step timeline reporter
+  utils/        @step decorator, logger, redaction
+tests/
+  api/  setup/  ui/
+.github/        CI workflow, PR and issue templates
+```
+
+## Design decisions
+
+- **No hard waits, no `networkidle`.** Pages load with `domcontentloaded`, then wait for a
+  page-specific ready element and for loaders to disappear. Assertions are web-first.
+- **Hydration-safe clicks.** `clickUntil` retries a click until its visible outcome appears,
+  instead of sleeping before the click.
+- **Force clicks only through a named overlay.** `clickThroughKnownOverlay` forces the click
+  only when the element on top is a known layer; any other blocker still fails the test.
+- **Unique data per test.** Every test that writes data gets its own user, so tests run in
+  parallel and never depend on each other.
+- **Specs describe behaviour, page objects hold the how.** Locators live in page objects;
+  page-object methods appear as named steps in reports through the `@step` decorator.
+
+## Roadmap
+
+- [x] Playwright framework: UI, API, mobile, CI, step timeline reporter
+- [ ] `perf/`: k6 smoke, load and stress scripts with thresholds (CI runs smoke)
+- [ ] `tools/`: AI triage that classifies failures as real bug, flaky or environment
+- [ ] Python pytest API suite
+- [ ] Appium mobile tests on the Sauce Labs demo app
+
+## Author
+
+Mustafa · QA / test automation
