@@ -13,3 +13,12 @@ export function buildUser(overrides: Partial<Credentials> = {}): Credentials {
     ...overrides,
   };
 }
+
+/**
+ * A token with the right shape (16 alphanumeric characters) that was never issued.
+ * Used to check how the API treats well-formed but unknown credentials.
+ */
+export function buildUnknownToken(): string {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  return Array.from(randomBytes(16), (b) => alphabet[b % alphabet.length]).join('');
+}

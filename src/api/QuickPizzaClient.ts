@@ -1,6 +1,15 @@
 import type { APIRequestContext, APIResponse } from '@playwright/test';
 import { log } from '../utils/logger';
-import type { Credentials, PizzaRecommendation, PizzaRestrictions, Rating } from './types';
+import type {
+  Credentials,
+  Dough,
+  Ingredient,
+  IngredientType,
+  PizzaRecommendation,
+  PizzaRestrictions,
+  Rating,
+  User,
+} from './types';
 
 /** Status + parsed body, so positive and negative tests share one client. */
 export interface ApiResult<T> {
@@ -33,7 +42,7 @@ export class QuickPizzaClient {
 
   // --- users -------------------------------------------------------------
 
-  register(user: Credentials): Promise<ApiResult<{ id: number; username: string } & ErrorBody>> {
+  register(user: Credentials): Promise<ApiResult<User & ErrorBody>> {
     return this.send('POST', '/api/users', user);
   }
 
@@ -42,7 +51,7 @@ export class QuickPizzaClient {
   }
 
   /** Who the current token belongs to. */
-  whoAmI(): Promise<ApiResult<{ id: number; username: string } & ErrorBody>> {
+  whoAmI(): Promise<ApiResult<User & ErrorBody>> {
     return this.send('POST', '/api/users/token/authenticate');
   }
 
@@ -71,6 +80,17 @@ export class QuickPizzaClient {
     return this.send('GET', '/api/tools');
   }
 
+  listDoughs(): Promise<ApiResult<{ doughs: Dough[] } & ErrorBody>> {
+    return this.send('GET', '/api/doughs');
+  }
+
+  /** `type` is typed loosely on purpose, so negative tests can send unknown values. */
+  listIngredients(
+    type: IngredientType | (string & {}),
+  ): Promise<ApiResult<{ ingredients: Ingredient[] } & ErrorBody>> {
+    return this.send('GET', `/api/ingredients/${encodeURIComponent(type)}`);
+  }
+
   // --- ratings -----------------------------------------------------------
 
   rate(pizzaId: number, stars: number): Promise<ApiResult<Rating & ErrorBody>> {
@@ -79,6 +99,14 @@ export class QuickPizzaClient {
 
   listRatings(): Promise<ApiResult<{ ratings: Rating[] } & ErrorBody>> {
     return this.send('GET', '/api/ratings');
+  }
+
+  getRating(id: number): Promise<ApiResult<Rating & ErrorBody>> {
+    return this.send('GET', `/api/ratings/${id}`);
+  }
+
+  updateRating(id: number, stars: number): Promise<ApiResult<Rating & ErrorBody>> {
+    return this.send('PUT', `/api/ratings/${id}`, { stars });
   }
 
   deleteRating(id: number): Promise<ApiResult<ErrorBody>> {

@@ -5,10 +5,18 @@ export interface Ingredient {
   vegetarian: boolean;
 }
 
+export type IngredientType = 'olive_oil' | 'tomato' | 'mozzarella' | 'topping';
+
+export interface Dough {
+  ID: number;
+  name: string;
+  caloriesPerSlice: number;
+}
+
 export interface Pizza {
   id: number;
   name: string;
-  dough: { ID: number; name: string; caloriesPerSlice: number };
+  dough: Dough;
   ingredients: Ingredient[];
   tool: string;
 }
@@ -34,6 +42,11 @@ export interface Rating {
   id: number;
   stars: number;
   pizza_id: number;
+}
+
+export interface User {
+  id: number;
+  username: string;
 }
 
 export interface Credentials {
