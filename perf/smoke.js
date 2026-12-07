@@ -6,6 +6,7 @@ import { sleep } from 'k6';
 
 export const options = {
   summaryTrendStats,
+  noUsageReport: true, // k6 sends anonymous usage stats by default; keep runs fully local
   vus: 1,
   duration: '30s',
   thresholds: {
