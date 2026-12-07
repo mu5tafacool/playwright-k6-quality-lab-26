@@ -46,3 +46,35 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 14
+
+  perf-smoke:
+    # Only the smoke script runs in CI; load and stress are run on demand, locally.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      quickpizza:
+        image: ghcr.io/grafana/quickpizza-local:latest
+        ports:
+          - 3333:3333
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Wait for QuickPizza
+        run: timeout 60 bash -c 'until curl -sf http://localhost:3333/ > /dev/null; do sleep 2; done'
+
+      - uses: grafana/setup-k6-action@v1
+
+      - name: k6 smoke
+        run: mkdir -p perf/results && k6 run perf/smoke.js
+
+      - name: Add k6 summary to the job page
+        if: ${{ !cancelled() }}
+        run: cat perf/results/smoke-summary.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Upload k6 results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: k6-smoke-results
+          path: perf/results/
+          retention-days: 14
