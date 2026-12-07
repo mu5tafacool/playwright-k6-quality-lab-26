@@ -13,7 +13,10 @@
     "report": "playwright show-report",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "perf:smoke": "mkdir -p perf/results && k6 run perf/smoke.js",
+    "perf:load": "mkdir -p perf/results && k6 run perf/load.js",
+    "perf:stress": "mkdir -p perf/results && k6 run perf/stress.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.0",

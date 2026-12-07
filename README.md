@@ -116,6 +116,20 @@ tests/
 .github/        CI workflow, PR and issue templates
 ```
 
+## Performance tests (k6)
+
+Requires [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/). Only ever run against the
+local QuickPizza.
+
+| Command               | Scenario                                         | Key thresholds                   |
+| --------------------- | ------------------------------------------------ | -------------------------------- |
+| `npm run perf:smoke`  | 1 user, 30 s (runs in CI on every PR)            | errors < 1%, p95 < 500 ms        |
+| `npm run perf:load`   | ramp to 20 users, hold 2 min                     | p95 < 800 ms, p99 < 1.5 s        |
+| `npm run perf:stress` | arrival rate 5 → 100 req/s, find the break point | aborts if errors > 5%, p95 < 2 s |
+
+Each run writes a markdown and JSON summary to `perf/results/`; CI adds the smoke summary to the
+job page.
+
 ## Design decisions
 
 - **No hard waits, no `networkidle`.** Pages load with `domcontentloaded`, then wait for a
@@ -132,7 +146,7 @@ tests/
 ## Roadmap
 
 - [x] Playwright framework: UI, API, mobile, CI, step timeline reporter
-- [ ] `perf/`: k6 smoke, load and stress scripts with thresholds (CI runs smoke)
+- [x] `perf/`: k6 smoke, load and stress scripts with thresholds (CI runs smoke)
 - [ ] `tools/`: AI triage that classifies failures as real bug, flaky or environment
 - [ ] Python pytest API suite
 - [ ] Appium mobile tests on the Sauce Labs demo app
