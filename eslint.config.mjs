@@ -73,9 +73,10 @@ export default tseslint.config(
     },
   },
 
-  // Framework self-tests exercise raw Playwright behaviour on purpose.
+  // Framework self-tests exercise raw Playwright behaviour on purpose; tool unit tests need
+  // no app fixtures.
   {
-    files: ['tests/ui/framework/**/*.ts'],
+    files: ['tests/ui/framework/**/*.ts', 'tests/tools/**/*.ts'],
     rules: {
       'no-restricted-syntax': 'off',
       '@typescript-eslint/no-restricted-imports': 'off',

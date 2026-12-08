@@ -1,0 +1,750 @@
+{
+  "config": {
+    "rootDir": ""
+  },
+  "suites": [
+    {
+      "title": "demo.spec.ts",
+      "file": "demo.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "ratings: listing ratings needs no sign-in",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "status": "failed",
+                  "duration": 30,
+                  "error": {
+                    "message": "Error: GET /api/ratings\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m401\u001b[39m",
+                    "stack": "Error: GET /api/ratings\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m401\u001b[39m\n    at tests/demo/demo.spec.ts:6:44",
+                    "location": {
+                      "file": "tests/demo/demo.spec.ts",
+                      "column": 44,
+                      "line": 6
+                    },
+                    "snippet": "  4 | test('ratings: listing ratings needs no sign-in', async ({ request }) => {\n  5 |   const res = await request.get(`${app}/api/ratings`);\n> 6 |   expect(res.status(), 'GET /api/ratings').toBe(200);\n    |                                            ^\n  7 | });\n  8 |\n  9 | test('home: recommendation appears', async ({}, testInfo) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "tests/demo/demo.spec.ts",
+                        "column": 44,
+                        "line": 6
+                      },
+                      "message": "Error: GET /api/ratings\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m401\u001b[39m\n\n  4 | test('ratings: listing ratings needs no sign-in', async ({ request }) => {\n  5 |   const res = await request.get(`${app}/api/ratings`);\n> 6 |   expect(res.status(), 'GET /api/ratings').toBe(200);\n    |                                            ^\n  7 | });\n  8 |\n  9 | test('home: recommendation appears', async ({}, testInfo) => {\n    at tests/demo/demo.spec.ts:6:44"
+                    }
+                  ],
+                  "retry": 0,
+                  "annotations": [],
+                  "errorLocation": {
+                    "file": "tests/demo/demo.spec.ts",
+                    "column": 44,
+                    "line": 6
+                  }
+                },
+                {
+                  "status": "failed",
+                  "duration": 26,
+                  "error": {
+                    "message": "Error: GET /api/ratings\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m401\u001b[39m",
+                    "stack": "Error: GET /api/ratings\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m401\u001b[39m\n    at tests/demo/demo.spec.ts:6:44",
+                    "location": {
+                      "file": "tests/demo/demo.spec.ts",
+                      "column": 44,
+                      "line": 6
+                    },
+                    "snippet": "  4 | test('ratings: listing ratings needs no sign-in', async ({ request }) => {\n  5 |   const res = await request.get(`${app}/api/ratings`);\n> 6 |   expect(res.status(), 'GET /api/ratings').toBe(200);\n    |                                            ^\n  7 | });\n  8 |\n  9 | test('home: recommendation appears', async ({}, testInfo) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "tests/demo/demo.spec.ts",
+                        "column": 44,
+                        "line": 6
+                      },
+                      "message": "Error: GET /api/ratings\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m401\u001b[39m\n\n  4 | test('ratings: listing ratings needs no sign-in', async ({ request }) => {\n  5 |   const res = await request.get(`${app}/api/ratings`);\n> 6 |   expect(res.status(), 'GET /api/ratings').toBe(200);\n    |                                            ^\n  7 | });\n  8 |\n  9 | test('home: recommendation appears', async ({}, testInfo) => {\n    at tests/demo/demo.spec.ts:6:44"
+                    }
+                  ],
+                  "retry": 1,
+                  "annotations": [],
+                  "errorLocation": {
+                    "file": "tests/demo/demo.spec.ts",
+                    "column": 44,
+                    "line": 6
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "file": "demo.spec.ts",
+          "line": 4,
+          "column": 1
+        },
+        {
+          "title": "home: recommendation appears",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "status": "failed",
+                  "duration": 2,
+                  "error": {
+                    "message": "Error: first attempt loses a race\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m0\u001b[39m",
+                    "stack": "Error: first attempt loses a race\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m0\u001b[39m\n    at tests/demo/demo.spec.ts:10:56",
+                    "location": {
+                      "file": "tests/demo/demo.spec.ts",
+                      "column": 56,
+                      "line": 10
+                    },
+                    "snippet": "   8 |\n   9 | test('home: recommendation appears', async ({}, testInfo) => {\n> 10 |   expect(testInfo.retry, 'first attempt loses a race').toBeGreaterThan(0);\n     |                                                        ^\n  11 | });\n  12 |\n  13 | test('catalog: tools list loads', async ({ request }) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "tests/demo/demo.spec.ts",
+                        "column": 56,
+                        "line": 10
+                      },
+                      "message": "Error: first attempt loses a race\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m0\u001b[39m\n\n   8 |\n   9 | test('home: recommendation appears', async ({}, testInfo) => {\n> 10 |   expect(testInfo.retry, 'first attempt loses a race').toBeGreaterThan(0);\n     |                                                        ^\n  11 | });\n  12 |\n  13 | test('catalog: tools list loads', async ({ request }) => {\n    at tests/demo/demo.spec.ts:10:56"
+                    }
+                  ],
+                  "retry": 0,
+                  "annotations": [],
+                  "errorLocation": {
+                    "file": "tests/demo/demo.spec.ts",
+                    "column": 56,
+                    "line": 10
+                  }
+                },
+                {
+                  "status": "passed",
+                  "duration": 2,
+                  "errors": [],
+                  "retry": 1,
+                  "annotations": []
+                }
+              ],
+              "status": "flaky"
+            }
+          ],
+          "file": "demo.spec.ts",
+          "line": 9,
+          "column": 1
+        },
+        {
+          "title": "catalog: tools list loads",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "status": "failed",
+                  "duration": 20,
+                  "error": {
+                    "message": "AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:3999\nconnect ECONNREFUSED 127.0.0.1:3999\nCall log:\n\u001b[2m  - \u2192 GET http://localhost:3999/api/tools\u001b[22m\n\u001b[2m    - user-agent: Playwright/1.65.2 (arm64; macOS 27.2) node/20.20\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n",
+                    "stack": "AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:3999\nconnect ECONNREFUSED 127.0.0.1:3999\nCall log:\n\u001b[2m  - \u2192 GET http://localhost:3999/api/tools\u001b[22m\n\u001b[2m    - user-agent: Playwright/1.65.2 (arm64; macOS 27.2) node/20.20\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\n    at apiRequestContext.get: connect ECONNREFUSED ::1:3999\n    at tests/demo/demo.spec.ts:14:17",
+                    "location": {
+                      "file": "apiRequestContext.get: connect ECONNREFUSED :",
+                      "column": 3999,
+                      "line": 1
+                    }
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "apiRequestContext.get: connect ECONNREFUSED :",
+                        "column": 3999,
+                        "line": 1
+                      },
+                      "message": "AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:3999\nconnect ECONNREFUSED 127.0.0.1:3999\nCall log:\n\u001b[2m  - \u2192 GET http://localhost:3999/api/tools\u001b[22m\n\u001b[2m    - user-agent: Playwright/1.65.2 (arm64; macOS 27.2) node/20.20\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\n    at apiRequestContext.get: connect ECONNREFUSED ::1:3999\n    at tests/demo/demo.spec.ts:14:17"
+                    }
+                  ],
+                  "retry": 0,
+                  "annotations": [],
+                  "errorLocation": {
+                    "file": "apiRequestContext.get: connect ECONNREFUSED :",
+                    "column": 3999,
+                    "line": 1
+                  }
+                },
+                {
+                  "status": "failed",
+                  "duration": 19,
+                  "error": {
+                    "message": "AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:3999\nconnect ECONNREFUSED 127.0.0.1:3999\nCall log:\n\u001b[2m  - \u2192 GET http://localhost:3999/api/tools\u001b[22m\n\u001b[2m    - user-agent: Playwright/1.65.2 (arm64; macOS 27.2) node/20.20\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n",
+                    "stack": "AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:3999\nconnect ECONNREFUSED 127.0.0.1:3999\nCall log:\n\u001b[2m  - \u2192 GET http://localhost:3999/api/tools\u001b[22m\n\u001b[2m    - user-agent: Playwright/1.65.2 (arm64; macOS 27.2) node/20.20\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\n    at apiRequestContext.get: connect ECONNREFUSED ::1:3999\n    at tests/demo/demo.spec.ts:14:17",
+                    "location": {
+                      "file": "apiRequestContext.get: connect ECONNREFUSED :",
+                      "column": 3999,
+                      "line": 1
+                    }
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "apiRequestContext.get: connect ECONNREFUSED :",
+                        "column": 3999,
+                        "line": 1
+                      },
+                      "message": "AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:3999\nconnect ECONNREFUSED 127.0.0.1:3999\nCall log:\n\u001b[2m  - \u2192 GET http://localhost:3999/api/tools\u001b[22m\n\u001b[2m    - user-agent: Playwright/1.65.2 (arm64; macOS 27.2) node/20.20\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\n    at apiRequestContext.get: connect ECONNREFUSED ::1:3999\n    at tests/demo/demo.spec.ts:14:17"
+                    }
+                  ],
+                  "retry": 1,
+                  "annotations": [],
+                  "errorLocation": {
+                    "file": "apiRequestContext.get: connect ECONNREFUSED :",
+                    "column": 3999,
+                    "line": 1
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "file": "demo.spec.ts",
+          "line": 13,
+          "column": 1
+        },
+        {
+          "title": "catalog: doughs list loads",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "status": "failed",
+                  "duration": 19,
+                  "error": {
+                    "message": "AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:3999\nconnect ECONNREFUSED 127.0.0.1:3999\nCall log:\n\u001b[2m  - \u2192 GET http://localhost:3999/api/doughs\u001b[22m\n\u001b[2m    - user-agent: Playwright/1.65.2 (arm64; macOS 27.2) node/20.20\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n",
+                    "stack": "AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:3999\nconnect ECONNREFUSED 127.0.0.1:3999\nCall log:\n\u001b[2m  - \u2192 GET http://localhost:3999/api/doughs\u001b[22m\n\u001b[2m    - user-agent: Playwright/1.65.2 (arm64; macOS 27.2) node/20.20\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\n    at apiRequestContext.get: connect ECONNREFUSED ::1:3999\n    at tests/demo/demo.spec.ts:18:17",
+                    "location": {
+                      "file": "apiRequestContext.get: connect ECONNREFUSED :",
+                      "column": 3999,
+                      "line": 1
+                    }
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "apiRequestContext.get: connect ECONNREFUSED :",
+                        "column": 3999,
+                        "line": 1
+                      },
+                      "message": "AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:3999\nconnect ECONNREFUSED 127.0.0.1:3999\nCall log:\n\u001b[2m  - \u2192 GET http://localhost:3999/api/doughs\u001b[22m\n\u001b[2m    - user-agent: Playwright/1.65.2 (arm64; macOS 27.2) node/20.20\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\n    at apiRequestContext.get: connect ECONNREFUSED ::1:3999\n    at tests/demo/demo.spec.ts:18:17"
+                    }
+                  ],
+                  "retry": 0,
+                  "annotations": [],
+                  "errorLocation": {
+                    "file": "apiRequestContext.get: connect ECONNREFUSED :",
+                    "column": 3999,
+                    "line": 1
+                  }
+                },
+                {
+                  "status": "failed",
+                  "duration": 19,
+                  "error": {
+                    "message": "AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:3999\nconnect ECONNREFUSED 127.0.0.1:3999\nCall log:\n\u001b[2m  - \u2192 GET http://localhost:3999/api/doughs\u001b[22m\n\u001b[2m    - user-agent: Playwright/1.65.2 (arm64; macOS 27.2) node/20.20\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n",
+                    "stack": "AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:3999\nconnect ECONNREFUSED 127.0.0.1:3999\nCall log:\n\u001b[2m  - \u2192 GET http://localhost:3999/api/doughs\u001b[22m\n\u001b[2m    - user-agent: Playwright/1.65.2 (arm64; macOS 27.2) node/20.20\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\n    at apiRequestContext.get: connect ECONNREFUSED ::1:3999\n    at tests/demo/demo.spec.ts:18:17",
+                    "location": {
+                      "file": "apiRequestContext.get: connect ECONNREFUSED :",
+                      "column": 3999,
+                      "line": 1
+                    }
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "apiRequestContext.get: connect ECONNREFUSED :",
+                        "column": 3999,
+                        "line": 1
+                      },
+                      "message": "AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:3999\nconnect ECONNREFUSED 127.0.0.1:3999\nCall log:\n\u001b[2m  - \u2192 GET http://localhost:3999/api/doughs\u001b[22m\n\u001b[2m    - user-agent: Playwright/1.65.2 (arm64; macOS 27.2) node/20.20\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\n    at apiRequestContext.get: connect ECONNREFUSED ::1:3999\n    at tests/demo/demo.spec.ts:18:17"
+                    }
+                  ],
+                  "retry": 1,
+                  "annotations": [],
+                  "errorLocation": {
+                    "file": "apiRequestContext.get: connect ECONNREFUSED :",
+                    "column": 3999,
+                    "line": 1
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "file": "demo.spec.ts",
+          "line": 17,
+          "column": 1
+        },
+        {
+          "title": "users: register a fixed user",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "status": "failed",
+                  "duration": 153,
+                  "error": {
+                    "message": "Error: {\"error\":\"username already taken\"}\n\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m201\u001b[39m\nReceived: \u001b[31m400\u001b[39m",
+                    "stack": "Error: {\"error\":\"username already taken\"}\n\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m201\u001b[39m\nReceived: \u001b[31m400\u001b[39m\n    at tests/demo/demo.spec.ts:25:42",
+                    "location": {
+                      "file": "tests/demo/demo.spec.ts",
+                      "column": 42,
+                      "line": 25
+                    },
+                    "snippet": "  23 |   await request.post(`${app}/api/users`, { data: user });\n  24 |   const res = await request.post(`${app}/api/users`, { data: user });\n> 25 |   expect(res.status(), await res.text()).toBe(201);\n     |                                          ^\n  26 | });\n  27 |\n  28 | test('home: open the deals page', async ({ page }) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "tests/demo/demo.spec.ts",
+                        "column": 42,
+                        "line": 25
+                      },
+                      "message": "Error: {\"error\":\"username already taken\"}\n\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m201\u001b[39m\nReceived: \u001b[31m400\u001b[39m\n\n  23 |   await request.post(`${app}/api/users`, { data: user });\n  24 |   const res = await request.post(`${app}/api/users`, { data: user });\n> 25 |   expect(res.status(), await res.text()).toBe(201);\n     |                                          ^\n  26 | });\n  27 |\n  28 | test('home: open the deals page', async ({ page }) => {\n    at tests/demo/demo.spec.ts:25:42"
+                    }
+                  ],
+                  "retry": 0,
+                  "annotations": [],
+                  "errorLocation": {
+                    "file": "tests/demo/demo.spec.ts",
+                    "column": 42,
+                    "line": 25
+                  }
+                },
+                {
+                  "status": "failed",
+                  "duration": 150,
+                  "error": {
+                    "message": "Error: {\"error\":\"username already taken\"}\n\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m201\u001b[39m\nReceived: \u001b[31m400\u001b[39m",
+                    "stack": "Error: {\"error\":\"username already taken\"}\n\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m201\u001b[39m\nReceived: \u001b[31m400\u001b[39m\n    at tests/demo/demo.spec.ts:25:42",
+                    "location": {
+                      "file": "tests/demo/demo.spec.ts",
+                      "column": 42,
+                      "line": 25
+                    },
+                    "snippet": "  23 |   await request.post(`${app}/api/users`, { data: user });\n  24 |   const res = await request.post(`${app}/api/users`, { data: user });\n> 25 |   expect(res.status(), await res.text()).toBe(201);\n     |                                          ^\n  26 | });\n  27 |\n  28 | test('home: open the deals page', async ({ page }) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "tests/demo/demo.spec.ts",
+                        "column": 42,
+                        "line": 25
+                      },
+                      "message": "Error: {\"error\":\"username already taken\"}\n\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m201\u001b[39m\nReceived: \u001b[31m400\u001b[39m\n\n  23 |   await request.post(`${app}/api/users`, { data: user });\n  24 |   const res = await request.post(`${app}/api/users`, { data: user });\n> 25 |   expect(res.status(), await res.text()).toBe(201);\n     |                                          ^\n  26 | });\n  27 |\n  28 | test('home: open the deals page', async ({ page }) => {\n    at tests/demo/demo.spec.ts:25:42"
+                    }
+                  ],
+                  "retry": 1,
+                  "annotations": [],
+                  "errorLocation": {
+                    "file": "tests/demo/demo.spec.ts",
+                    "column": 42,
+                    "line": 25
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "file": "demo.spec.ts",
+          "line": 21,
+          "column": 1
+        },
+        {
+          "title": "home: open the deals page",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "status": "failed",
+                  "duration": 3187,
+                  "error": {
+                    "message": "TimeoutError: locator.click: Timeout 3000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Deals of the day' })\u001b[22m\n",
+                    "stack": "TimeoutError: locator.click: Timeout 3000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Deals of the day' })\u001b[22m\n\n    at tests/demo/demo.spec.ts:30:64",
+                    "location": {
+                      "file": "tests/demo/demo.spec.ts",
+                      "column": 64,
+                      "line": 30
+                    },
+                    "snippet": "  28 | test('home: open the deals page', async ({ page }) => {\n  29 |   await page.goto(app);\n> 30 |   await page.getByRole('button', { name: 'Deals of the day' }).click({ timeout: 3000 });\n     |                                                                ^\n  31 | });\n  32 |\n  33 | test('pizza: all tools excluded returns a client error', async ({ request }) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "tests/demo/demo.spec.ts",
+                        "column": 64,
+                        "line": 30
+                      },
+                      "message": "TimeoutError: locator.click: Timeout 3000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Deals of the day' })\u001b[22m\n\n\n  28 | test('home: open the deals page', async ({ page }) => {\n  29 |   await page.goto(app);\n> 30 |   await page.getByRole('button', { name: 'Deals of the day' }).click({ timeout: 3000 });\n     |                                                                ^\n  31 | });\n  32 |\n  33 | test('pizza: all tools excluded returns a client error', async ({ request }) => {\n    at tests/demo/demo.spec.ts:30:64"
+                    }
+                  ],
+                  "retry": 0,
+                  "annotations": [],
+                  "errorLocation": {
+                    "file": "tests/demo/demo.spec.ts",
+                    "column": 64,
+                    "line": 30
+                  }
+                },
+                {
+                  "status": "failed",
+                  "duration": 3083,
+                  "error": {
+                    "message": "TimeoutError: locator.click: Timeout 3000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Deals of the day' })\u001b[22m\n",
+                    "stack": "TimeoutError: locator.click: Timeout 3000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Deals of the day' })\u001b[22m\n\n    at tests/demo/demo.spec.ts:30:64",
+                    "location": {
+                      "file": "tests/demo/demo.spec.ts",
+                      "column": 64,
+                      "line": 30
+                    },
+                    "snippet": "  28 | test('home: open the deals page', async ({ page }) => {\n  29 |   await page.goto(app);\n> 30 |   await page.getByRole('button', { name: 'Deals of the day' }).click({ timeout: 3000 });\n     |                                                                ^\n  31 | });\n  32 |\n  33 | test('pizza: all tools excluded returns a client error', async ({ request }) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "tests/demo/demo.spec.ts",
+                        "column": 64,
+                        "line": 30
+                      },
+                      "message": "TimeoutError: locator.click: Timeout 3000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Deals of the day' })\u001b[22m\n\n\n  28 | test('home: open the deals page', async ({ page }) => {\n  29 |   await page.goto(app);\n> 30 |   await page.getByRole('button', { name: 'Deals of the day' }).click({ timeout: 3000 });\n     |                                                                ^\n  31 | });\n  32 |\n  33 | test('pizza: all tools excluded returns a client error', async ({ request }) => {\n    at tests/demo/demo.spec.ts:30:64"
+                    }
+                  ],
+                  "retry": 1,
+                  "annotations": [],
+                  "errorLocation": {
+                    "file": "tests/demo/demo.spec.ts",
+                    "column": 64,
+                    "line": 30
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "file": "demo.spec.ts",
+          "line": 28,
+          "column": 1
+        },
+        {
+          "title": "pizza: all tools excluded returns a client error",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "fail",
+                  "description": "known issue #3",
+                  "location": {
+                    "file": "tests/demo/demo.spec.ts",
+                    "line": 34,
+                    "column": 8
+                  }
+                },
+                {
+                  "type": "known issue",
+                  "description": "#3"
+                }
+              ],
+              "expectedStatus": "failed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "status": "failed",
+                  "duration": 97,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: < \u001b[32m500\u001b[39m\nReceived:   \u001b[31m500\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: < \u001b[32m500\u001b[39m\nReceived:   \u001b[31m500\u001b[39m\n    at tests/demo/demo.spec.ts:40:24",
+                    "location": {
+                      "file": "tests/demo/demo.spec.ts",
+                      "column": 24,
+                      "line": 40
+                    },
+                    "snippet": "  38 |     data: { excludedTools: ['Knife', 'Pizza cutter', 'Scissors'] },\n  39 |   });\n> 40 |   expect(res.status()).toBeLessThan(500);\n     |                        ^\n  41 | });\n  42 |\n  43 | test('pizza: a fixed known issue', async () => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "tests/demo/demo.spec.ts",
+                        "column": 24,
+                        "line": 40
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: < \u001b[32m500\u001b[39m\nReceived:   \u001b[31m500\u001b[39m\n\n  38 |     data: { excludedTools: ['Knife', 'Pizza cutter', 'Scissors'] },\n  39 |   });\n> 40 |   expect(res.status()).toBeLessThan(500);\n     |                        ^\n  41 | });\n  42 |\n  43 | test('pizza: a fixed known issue', async () => {\n    at tests/demo/demo.spec.ts:40:24"
+                    }
+                  ],
+                  "retry": 0,
+                  "annotations": [
+                    {
+                      "type": "fail",
+                      "description": "known issue #3",
+                      "location": {
+                        "file": "tests/demo/demo.spec.ts",
+                        "line": 34,
+                        "column": 8
+                      }
+                    },
+                    {
+                      "type": "known issue",
+                      "description": "#3"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "tests/demo/demo.spec.ts",
+                    "column": 24,
+                    "line": 40
+                  }
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "file": "demo.spec.ts",
+          "line": 33,
+          "column": 1
+        },
+        {
+          "title": "pizza: a fixed known issue",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "fail",
+                  "description": "known issue #99",
+                  "location": {
+                    "file": "tests/demo/demo.spec.ts",
+                    "line": 44,
+                    "column": 8
+                  }
+                },
+                {
+                  "type": "known issue",
+                  "description": "#99"
+                }
+              ],
+              "expectedStatus": "failed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "status": "passed",
+                  "duration": 1,
+                  "errors": [],
+                  "retry": 0,
+                  "annotations": [
+                    {
+                      "type": "fail",
+                      "description": "known issue #99",
+                      "location": {
+                        "file": "tests/demo/demo.spec.ts",
+                        "line": 44,
+                        "column": 8
+                      }
+                    },
+                    {
+                      "type": "known issue",
+                      "description": "#99"
+                    }
+                  ]
+                },
+                {
+                  "status": "passed",
+                  "duration": 2,
+                  "errors": [],
+                  "retry": 1,
+                  "annotations": [
+                    {
+                      "type": "fail",
+                      "description": "known issue #99",
+                      "location": {
+                        "file": "tests/demo/demo.spec.ts",
+                        "line": 44,
+                        "column": 8
+                      }
+                    },
+                    {
+                      "type": "known issue",
+                      "description": "#99"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "file": "demo.spec.ts",
+          "line": 43,
+          "column": 1
+        },
+        {
+          "title": "users: helper crashes",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "status": "failed",
+                  "duration": 1,
+                  "error": {
+                    "message": "TypeError: Cannot read properties of undefined (reading 'name')",
+                    "stack": "TypeError: Cannot read properties of undefined (reading 'name')\n    at tests/demo/demo.spec.ts:51:15",
+                    "location": {
+                      "file": "tests/demo/demo.spec.ts",
+                      "column": 15,
+                      "line": 51
+                    },
+                    "snippet": "  49 | test('users: helper crashes', async () => {\n  50 |   const user = undefined as unknown as { name: string };\n> 51 |   expect(user.name).toBe('x');\n     |               ^\n  52 | });\n  53 |\n  54 | test('users: whoami passes', async ({ request }) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "tests/demo/demo.spec.ts",
+                        "column": 15,
+                        "line": 51
+                      },
+                      "message": "TypeError: Cannot read properties of undefined (reading 'name')\n\n  49 | test('users: helper crashes', async () => {\n  50 |   const user = undefined as unknown as { name: string };\n> 51 |   expect(user.name).toBe('x');\n     |               ^\n  52 | });\n  53 |\n  54 | test('users: whoami passes', async ({ request }) => {\n    at tests/demo/demo.spec.ts:51:15"
+                    }
+                  ],
+                  "retry": 0,
+                  "annotations": [],
+                  "errorLocation": {
+                    "file": "tests/demo/demo.spec.ts",
+                    "column": 15,
+                    "line": 51
+                  }
+                },
+                {
+                  "status": "failed",
+                  "duration": 1,
+                  "error": {
+                    "message": "TypeError: Cannot read properties of undefined (reading 'name')",
+                    "stack": "TypeError: Cannot read properties of undefined (reading 'name')\n    at tests/demo/demo.spec.ts:51:15",
+                    "location": {
+                      "file": "tests/demo/demo.spec.ts",
+                      "column": 15,
+                      "line": 51
+                    },
+                    "snippet": "  49 | test('users: helper crashes', async () => {\n  50 |   const user = undefined as unknown as { name: string };\n> 51 |   expect(user.name).toBe('x');\n     |               ^\n  52 | });\n  53 |\n  54 | test('users: whoami passes', async ({ request }) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "tests/demo/demo.spec.ts",
+                        "column": 15,
+                        "line": 51
+                      },
+                      "message": "TypeError: Cannot read properties of undefined (reading 'name')\n\n  49 | test('users: helper crashes', async () => {\n  50 |   const user = undefined as unknown as { name: string };\n> 51 |   expect(user.name).toBe('x');\n     |               ^\n  52 | });\n  53 |\n  54 | test('users: whoami passes', async ({ request }) => {\n    at tests/demo/demo.spec.ts:51:15"
+                    }
+                  ],
+                  "retry": 1,
+                  "annotations": [],
+                  "errorLocation": {
+                    "file": "tests/demo/demo.spec.ts",
+                    "column": 15,
+                    "line": 51
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "file": "demo.spec.ts",
+          "line": 49,
+          "column": 1
+        },
+        {
+          "title": "users: whoami passes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "status": "passed",
+                  "duration": 23,
+                  "errors": [],
+                  "retry": 0,
+                  "annotations": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "file": "demo.spec.ts",
+          "line": 54,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "expected": 2,
+    "unexpected": 7,
+    "flaky": 1,
+    "skipped": 0
+  }
+}

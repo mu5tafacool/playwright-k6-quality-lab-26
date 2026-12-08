@@ -44,5 +44,7 @@ export default defineConfig({
       use: { ...devices['Pixel 7'] },
     },
     { name: 'api', testDir: './tests/api' },
+    // Unit tests for the scripts in tools/ (failure triage). No app or browser.
+    { name: 'tools', testDir: './tests/tools' },
   ],
 });
