@@ -1,0 +1,101 @@
+// Lint rules that keep the suite's architecture enforceable, not just documented.
+// Layers: spec -> fixture (baseTest) -> page / component / flow / api client.
+import js from '@eslint/js';
+import playwright from 'eslint-plugin-playwright';
+import tseslint from 'typescript-eslint';
+
+// Raw Playwright queries belong in page objects and components, never in specs.
+const rawLocatorInSpec = {
+  selector:
+    "CallExpression[callee.type='MemberExpression'][callee.object.name='page'][callee.property.name=/^(locator|getBy[A-Z]\\w*|\\$|\\$\\$|frameLocator)$/]",
+  message:
+    'Specs must not query the page directly. Add a locator or action to a page object or component in src/.',
+};
+
+export default tseslint.config(
+  {
+    ignores: ['node_modules/', 'playwright-report/', 'test-results/', 'perf/results/', '.auth/'],
+  },
+
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+
+  // Framework code: may use Playwright directly, but never reaches into specs.
+  {
+    files: ['src/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        { patterns: [{ group: ['**/tests/**'], message: 'src/ must not import from tests/.' }] },
+      ],
+    },
+  },
+
+  // Specs: behaviour only, built on the shared fixtures.
+  {
+    files: ['tests/**/*.ts'],
+    ...playwright.configs['flat/recommended'],
+    rules: {
+      ...playwright.configs['flat/recommended'].rules,
+      'playwright/no-wait-for-timeout': 'error',
+      'playwright/no-networkidle': 'error',
+      'playwright/no-force-option': 'error',
+      'playwright/no-conditional-in-test': 'error',
+      'playwright/no-focused-test': 'error',
+      'playwright/no-page-pause': 'error',
+      'playwright/no-skipped-test': ['error', { allowConditional: true }],
+      'playwright/expect-expect': [
+        'error',
+        // Page-object guards named expectX() count as assertions.
+        { assertFunctionPatterns: ['^expect[A-Z]\\w*$', '^\\w+\\.expect[A-Z]\\w*$'] },
+      ],
+      'no-restricted-syntax': ['error', rawLocatorInSpec],
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@playwright/test',
+              message:
+                "Import test and expect from '@/fixtures/baseTest' so shared fixtures apply.",
+              allowTypeImports: true,
+            },
+          ],
+          patterns: [
+            {
+              group: ['**/src/**'],
+              message:
+                "Use the '@/' alias (for example '@/pages/HomePage') instead of a relative path.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  // Framework self-tests exercise raw Playwright behaviour on purpose.
+  {
+    files: ['tests/ui/framework/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': 'off',
+      '@typescript-eslint/no-restricted-imports': 'off',
+    },
+  },
+
+  // k6 scripts run in the k6 runtime, not Node.
+  {
+    files: ['perf/**/*.js'],
+    languageOptions: {
+      sourceType: 'module',
+      globals: { __ENV: 'readonly', __VU: 'readonly', __ITER: 'readonly', console: 'readonly' },
+    },
+  },
+
+  // Node scripts and config files.
+  {
+    files: ['tools/**/*.{js,mjs,ts}', '*.{js,mjs,ts}'],
+    languageOptions: {
+      globals: { process: 'readonly', console: 'readonly', __dirname: 'readonly' },
+    },
+  },
+);

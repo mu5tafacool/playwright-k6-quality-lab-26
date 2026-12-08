@@ -18,14 +18,45 @@ every change. These rules apply to any assistant (Claude Code or other) working 
 
 ## Before a commit
 
-- `npm run typecheck` and `npm run format:check` (also run by the pre-commit hook).
+- `npm run typecheck`, `npm run lint` and `npm run format:check` (also run by the pre-commit hook).
 - `npx playwright test` for any change under `src/` or `tests/`.
 - `--repeat-each=10` when the change touches waiting, clicking or timing.
 - `npm run perf:smoke` for changes under `perf/`.
 
+## Architecture
+
+Layers, from the top: **spec → fixture (`@/fixtures/baseTest`) → flow / page / component / api client**.
+Each layer only uses the layers below it. ESLint enforces the parts that a tool can check.
+
+- **Specs** describe behaviour. They get pages, clients and users from fixtures and never build
+  them, never query `page` directly and never import `@playwright/test` (type imports are fine).
+- **Page objects** (`src/pages`, on top of `BasePage`) hold locators and actions for one screen.
+  Actions are marked with `@step()`. They may wait for a ready state with an `expectX()` guard,
+  but the pass/fail decision about a behaviour belongs in the spec.
+- **Components** (`src/components`) are UI parts used on more than one page.
+- **Flows** (`src/flows`) are goals that span pages or mix API and browser ("be signed in as X").
+- **API client** (`src/api`) is the only place that knows endpoints; responses are typed.
+- **Test data** comes from factories in `src/data`. No fixed usernames or shared accounts.
+- Import from `src/` with the `@/` alias in tests (`@/pages/HomePage`), never with `../../src`.
+
+Reuse before adding:
+
+- Search `src/` for an existing method before writing a new one. Extend the page object or
+  component that owns the screen instead of adding helpers to specs.
+- Extract shared code when it is needed a third time, not before. No abstractions "for later".
+
+Locator priority: `getByRole` → `getByLabel` / `getByPlaceholder` → `getByText` → `getByTestId`
+→ CSS id. Never XPath, never position-based CSS (`nth-child`).
+
+Test shape:
+
+- One behaviour per test; the title states the expected behaviour ("rejects stars outside 1–5").
+- No `if` in tests; use separate tests or a data table that maps to separate tests.
+- Use `test.step` for phases in long tests and `expect.soft` for independent checks of one result.
+- Follow `.claude/skills/add-test/SKILL.md` when adding a test.
+
 ## Test code
 
-- Page objects hold locators and actions; specs describe behaviour only.
 - No `waitForTimeout`, no `networkidle`, no blanket `force: true`. Use web-first assertions,
   `clickUntil` for hydration and `clickThroughKnownOverlay` only for a named overlay.
 - Every test that writes data creates its own user (`buildUser`), so tests stay parallel-safe.

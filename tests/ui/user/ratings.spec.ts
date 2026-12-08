@@ -1,4 +1,4 @@
-import { expect, test } from '../../../src/fixtures/baseTest';
+import { expect, test } from '@/fixtures/baseTest';
 
 test.describe('Ratings (signed-in user)', () => {
   test('a rating made over the API shows up on the profile page', async ({
