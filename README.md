@@ -79,17 +79,18 @@ Copy `.env.example` to `.env` only if you need to change the defaults.
 
 ### Useful commands
 
-| Command                                      | What it does                         |
-| -------------------------------------------- | ------------------------------------ |
-| `npm run test:api`                           | API tests only                       |
-| `npm run test:ui`                            | Desktop UI tests                     |
-| `npx playwright test --project=mobile`       | Guest journeys on a Pixel 7 viewport |
-| `npx playwright test --headed --workers=1`   | Watch the browser                    |
-| `npx playwright test --ui`                   | Playwright UI mode                   |
-| `npx playwright test --repeat-each=10`       | Flakiness check                      |
-| `npm run lint`                               | Architecture and test-quality rules  |
-| `DEBUG=qa npx playwright test --project=api` | API debug logs (secrets redacted)    |
-| `TEST_ENV=local\|ci\|remote`                 | Timeout profile                      |
+| Command                                      | What it does                                      |
+| -------------------------------------------- | ------------------------------------------------- |
+| `npm run test:api`                           | API tests only                                    |
+| `npm run test:ui`                            | Desktop UI tests                                  |
+| `npx playwright test --project=mobile`       | Guest journeys on a Pixel 7 viewport              |
+| `npx playwright test --headed --workers=1`   | Watch the browser                                 |
+| `npx playwright test --ui`                   | Playwright UI mode                                |
+| `npx playwright test --repeat-each=10`       | Flakiness check                                   |
+| `npm run lint`                               | Architecture and test-quality rules               |
+| `npm run lint:fix`                           | Fix lint problems that can be fixed automatically |
+| `DEBUG=qa npx playwright test --project=api` | API debug logs (secrets redacted)                 |
+| `TEST_ENV=local\|ci\|remote`                 | Timeout profile                                   |
 
 ## Test projects
 
