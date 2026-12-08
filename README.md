@@ -26,6 +26,8 @@ app by Grafana, running locally in Docker. Nothing in this repo touches a real p
 - **Log redaction**: tokens, passwords and cookies are masked in debug output
 - **Architecture enforced by lint, not just documented**: specs cannot query the page, skip
   the shared fixtures or use hard waits; ESLint fails the commit and the pull request
+- **AI-assisted, human-approved changes**: Claude can open pull requests from issues; a code
+  owner must approve every one before it merges
 - **CI on every pull request**: commit message check, typecheck, ESLint, Prettier, the full
   suite, HTML report as an artifact. `main` is protected and only accepts green pull requests
 
@@ -167,6 +169,26 @@ Rules are checked by tools, so they hold no matter who (or which AI assistant) w
 Rules that need judgement (reuse before adding a method, one behaviour per test, locator
 priority) are written down in [CLAUDE.md](CLAUDE.md) and in the
 [add-test workflow](.claude/skills/add-test/SKILL.md).
+
+## AI-assisted workflow
+
+An AI assistant can do small tasks here, but it gets no shortcut: its changes go through the
+same pull request, CI and review as anyone else's.
+
+1. The owner opens an issue and writes `@claude` with the task.
+2. Claude works on its own branch, follows [CLAUDE.md](CLAUDE.md), runs typecheck, lint and
+   Prettier, and commits as `claude[bot]`.
+3. Claude opens a pull request only after the owner approves it in the issue.
+4. CI runs the commit check, the full suite and the k6 smoke test.
+5. [CODEOWNERS](.github/CODEOWNERS) asks the owner for a review. The ruleset blocks the merge
+   until a code owner approves.
+
+Example: [issue #12](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/12) →
+[pull request #13](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/pull/13), opened
+by `claude[bot]`, approved and merged by the owner.
+
+Only the repo owner can start the bot ([claude.yml](.github/workflows/claude.yml)), so comments
+from other people never run it.
 
 ## Roadmap
 
