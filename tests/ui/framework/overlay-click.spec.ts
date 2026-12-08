@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from '../../../src/fixtures/baseTest';
+import { expect, test } from '@/fixtures/baseTest';
 
 /**
  * Self-tests for the framework itself: prove clickThroughKnownOverlay is narrow.

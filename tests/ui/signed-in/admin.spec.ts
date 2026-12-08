@@ -1,4 +1,4 @@
-import { expect, test } from '../../../src/fixtures/baseTest';
+import { expect, test } from '@/fixtures/baseTest';
 
 // Starts with the admin session saved by the setup project.
 test.use({ role: 'admin' });

@@ -1,5 +1,5 @@
-import type { IngredientType } from '../../src/api/types';
-import { expect, test } from '../../src/fixtures/baseTest';
+import type { IngredientType } from '@/api/types';
+import { expect, test } from '@/fixtures/baseTest';
 
 test.describe('Catalog', () => {
   test('the seeded tools are listed', async ({ userApi }) => {

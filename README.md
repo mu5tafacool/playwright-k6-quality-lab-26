@@ -24,8 +24,10 @@ app by Grafana, running locally in Docker. Nothing in this repo touches a real p
 - **Custom step timeline reporter**: slowest steps, flaky tests and a per-step timeline for
   every failure, written to the GitHub Actions job summary
 - **Log redaction**: tokens, passwords and cookies are masked in debug output
-- **CI on every pull request**: typecheck, Prettier, the full suite, HTML report as an artifact.
-  `main` is protected and only accepts green pull requests
+- **Architecture enforced by lint, not just documented**: specs cannot query the page, skip
+  the shared fixtures or use hard waits; ESLint fails the commit and the pull request
+- **CI on every pull request**: commit message check, typecheck, ESLint, Prettier, the full
+  suite, HTML report as an artifact. `main` is protected and only accepts green pull requests
 
 ## Architecture
 
@@ -85,6 +87,7 @@ Copy `.env.example` to `.env` only if you need to change the defaults.
 | `npx playwright test --headed --workers=1`   | Watch the browser                    |
 | `npx playwright test --ui`                   | Playwright UI mode                   |
 | `npx playwright test --repeat-each=10`       | Flakiness check                      |
+| `npm run lint`                               | Architecture and test-quality rules  |
 | `DEBUG=qa npx playwright test --project=api` | API debug logs (secrets redacted)    |
 | `TEST_ENV=local\|ci\|remote`                 | Timeout profile                      |
 
@@ -113,7 +116,9 @@ src/
   utils/        @step decorator, logger, redaction
 tests/
   api/  setup/  ui/
-.github/        CI workflow, PR and issue templates
+.github/        CI workflow, PR and issue templates, CODEOWNERS
+.claude/skills/ step-by-step workflow for adding a test (used by AI assistants)
+CLAUDE.md       project rules for AI assistants
 ```
 
 ## Performance tests (k6)
@@ -142,6 +147,25 @@ job page.
   parallel and never depend on each other.
 - **Specs describe behaviour, page objects hold the how.** Locators live in page objects;
   page-object methods appear as named steps in reports through the `@step` decorator.
+
+## Quality gates
+
+Rules are checked by tools, so they hold no matter who (or which AI assistant) writes the code.
+
+| Rule                                                         | Enforced by                              |
+| ------------------------------------------------------------ | ---------------------------------------- |
+| Specs never query the page; locators live in page objects    | ESLint (`no-restricted-syntax`)          |
+| Specs import `test`/`expect` from `@/fixtures/baseTest` only | ESLint (`no-restricted-imports`)         |
+| No hard waits, `networkidle`, `force: true`, `test.only`     | ESLint (`eslint-plugin-playwright`)      |
+| No `if` inside tests; every test asserts something           | ESLint (`eslint-plugin-playwright`)      |
+| Framework code (`src/`) never imports from `tests/`          | ESLint (`no-restricted-imports`)         |
+| Conventional Commits, header at most 72 characters           | commitlint, in a git hook and in CI      |
+| Types, formatting and lint pass before every commit          | husky pre-commit hook                    |
+| Nothing reaches `main` without a green pull request          | GitHub ruleset and required status check |
+
+Rules that need judgement (reuse before adding a method, one behaviour per test, locator
+priority) are written down in [CLAUDE.md](CLAUDE.md) and in the
+[add-test workflow](.claude/skills/add-test/SKILL.md).
 
 ## Roadmap
 

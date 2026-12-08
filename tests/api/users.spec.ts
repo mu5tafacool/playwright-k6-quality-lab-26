@@ -1,5 +1,6 @@
-import { buildUnknownToken, buildUser } from '../../src/data/userFactory';
-import { expect, test } from '../../src/fixtures/baseTest';
+import type { QuickPizzaClient } from '@/api/QuickPizzaClient';
+import { buildUnknownToken, buildUser } from '@/data/userFactory';
+import { expect, test } from '@/fixtures/baseTest';
 
 test.describe('Users: registration', () => {
   test('a new user is created and the password is never echoed back', async ({ anonymousApi }) => {
@@ -60,12 +61,14 @@ test.describe('Users: login and tokens', () => {
     expect(unknownUser).toEqual(wrongPassword);
   });
 
-  for (const [label, token] of [
-    ['no token', undefined],
-    ['a malformed token', 'short'],
-  ] as const) {
+  const badSessions: [string, (api: QuickPizzaClient) => QuickPizzaClient][] = [
+    ['no token', (api) => api],
+    ['a malformed token', (api) => api.withToken('short')],
+  ];
+
+  for (const [label, asCaller] of badSessions) {
     test(`protected endpoints refuse ${label}`, async ({ anonymousApi }) => {
-      const api = token ? anonymousApi.withToken(token) : anonymousApi;
+      const api = asCaller(anonymousApi);
 
       const [me, pizza, tools] = await Promise.all([
         api.whoAmI(),

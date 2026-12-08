@@ -17,15 +17,21 @@
     "perf:smoke": "mkdir -p perf/results && k6 run perf/smoke.js",
     "perf:load": "mkdir -p perf/results && k6 run perf/load.js",
     "perf:stress": "mkdir -p perf/results && k6 run perf/stress.js",
-    "prepare": "husky"
+    "prepare": "husky",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
   },
   "devDependencies": {
     "@commitlint/cli": "^20.5.3",
     "@commitlint/config-conventional": "^20.5.3",
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.49.0",
     "@types/node": "^20.14.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-playwright": "^2.12.2",
     "husky": "^9.1.7",
     "prettier": "^3.3.0",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.75.0"
   }
 }

@@ -1,4 +1,4 @@
-import { expect, test } from '../../src/fixtures/baseTest';
+import { expect, test } from '@/fixtures/baseTest';
 
 test.describe('POST /api/pizza', () => {
   test('a vegetarian request never returns meat', async ({ userApi }) => {

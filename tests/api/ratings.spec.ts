@@ -1,6 +1,6 @@
-import type { QuickPizzaClient } from '../../src/api/QuickPizzaClient';
-import { buildUnknownToken, buildUser } from '../../src/data/userFactory';
-import { expect, test } from '../../src/fixtures/baseTest';
+import type { QuickPizzaClient } from '@/api/QuickPizzaClient';
+import { buildUnknownToken, buildUser } from '@/data/userFactory';
+import { expect, test } from '@/fixtures/baseTest';
 
 async function freshPizzaId(api: QuickPizzaClient): Promise<number> {
   const { status, body } = await api.recommendPizza();

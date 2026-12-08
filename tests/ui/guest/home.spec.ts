@@ -1,4 +1,4 @@
-import { expect, test } from '../../../src/fixtures/baseTest';
+import { expect, test } from '@/fixtures/baseTest';
 
 test.describe('Home page (guest)', () => {
   test('shows the landing page with a login link and no profile link', async ({ homePage }) => {
