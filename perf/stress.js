@@ -6,6 +6,7 @@ import { summaryFor } from './lib/summary.js';
 
 export const options = {
   summaryTrendStats,
+  noUsageReport: true, // k6 sends anonymous usage stats by default; keep runs fully local
   scenarios: {
     rising_rate: {
       executor: 'ramping-arrival-rate',

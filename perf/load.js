@@ -6,6 +6,7 @@ import { sleep } from 'k6';
 
 export const options = {
   summaryTrendStats,
+  noUsageReport: true, // k6 sends anonymous usage stats by default; keep runs fully local
   stages: [
     { duration: '30s', target: 20 },
     { duration: '2m', target: 20 },
