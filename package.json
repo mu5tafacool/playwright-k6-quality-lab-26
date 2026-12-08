@@ -19,7 +19,8 @@
     "perf:stress": "mkdir -p perf/results && k6 run perf/stress.js",
     "prepare": "husky",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "triage": "tsx tools/triage/cli.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "^20.5.3",
@@ -31,6 +32,7 @@
     "eslint-plugin-playwright": "^2.12.2",
     "husky": "^9.1.7",
     "prettier": "^3.3.0",
+    "tsx": "^4.23.15",
     "typescript": "^5.6.0",
     "typescript-eslint": "^8.75.0"
   }

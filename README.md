@@ -23,6 +23,8 @@ app by Grafana, running locally in Docker. Nothing in this repo touches a real p
   [issue #3](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/3)
 - **Custom step timeline reporter**: slowest steps, flaky tests and a per-step timeline for
   every failure, written to the GitHub Actions job summary
+- **Failure triage**: every CI run sorts failures into environment, flaky, test data, test
+  code, selector/UI change or product bug, with a next step; Claude can add a second opinion
 - **Log redaction**: tokens, passwords and cookies are masked in debug output
 - **Architecture enforced by lint, not just documented**: specs cannot query the page, skip
   the shared fixtures or use hard waits; ESLint fails the commit and the pull request
@@ -89,6 +91,7 @@ Copy `.env.example` to `.env` only if you need to change the defaults.
 | `npx playwright test --headed --workers=1`   | Watch the browser                                 |
 | `npx playwright test --ui`                   | Playwright UI mode                                |
 | `npx playwright test --repeat-each=10`       | Flakiness check                                   |
+| `npm run triage`                             | Explain the last run's failures                   |
 | `npm run lint`                               | Architecture and test-quality rules               |
 | `npm run lint:fix`                           | Fix lint problems that can be fixed automatically |
 | `DEBUG=qa npx playwright test --project=api` | API debug logs (secrets redacted)                 |
@@ -103,6 +106,7 @@ Copy `.env.example` to `.env` only if you need to change the defaults.
 | `ui-signed-in` | `tests/ui/signed-in` | Starts from a saved admin session                  |
 | `mobile`       | `tests/ui/guest`     | Same guest journeys on Pixel 7                     |
 | `api`          | `tests/api`          | HTTP only, no browser                              |
+| `tools`        | `tests/tools`        | Unit tests for the failure triage                  |
 
 ## Project structure
 
@@ -118,7 +122,9 @@ src/
   reporters/    step timeline reporter
   utils/        @step decorator, logger, redaction
 tests/
-  api/  setup/  ui/
+  api/  setup/  tools/  ui/
+tools/
+  triage/       failure triage (rules + optional Claude second opinion)
 .github/        CI workflow, PR and issue templates, CODEOWNERS
 .claude/skills/ step-by-step workflow for adding a test (used by AI assistants)
 CLAUDE.md       project rules for AI assistants
@@ -150,6 +156,39 @@ job page.
   parallel and never depend on each other.
 - **Specs describe behaviour, page objects hold the how.** Locators live in page objects;
   page-object methods appear as named steps in reports through the `@step` decorator.
+
+## Failure triage
+
+`npm run triage` reads `test-results/results.json` after a run and explains every failure:
+
+| Category                 | Typical signal                                     | Next step                          |
+| ------------------------ | -------------------------------------------------- | ---------------------------------- |
+| 🔌 Environment           | `ECONNREFUSED`, browser missing, 502/503/504       | Fix the stack, then re-run         |
+| 🎲 Flaky                 | Passed on retry, or a different error each attempt | `--repeat-each=10`, compare traces |
+| 🗃️ Test data             | "already taken", 409, missing session file         | Unique data per test               |
+| 🧩 Test code             | `TypeError`, strict mode violation                 | Fix the test or page object        |
+| 🔎 Selector or UI change | Element never appeared                             | Check trace, update page object    |
+| 🐞 Product bug           | Same assertion fails the same way on every attempt | Reproduce, open an app bug         |
+| ✅ Known issue fixed?    | A `test.fail()` test passed                        | Close the issue, remove the mark   |
+
+It also groups failures that share one error, warns when most failures are environment problems,
+and lists known issues that still reproduce. CI adds the report to the job summary.
+
+- **Rules first.** The categories come from plain rules in `tools/triage/classify.ts`: free,
+  fast and the same on every run. Unit tests cover each rule against a real Playwright report
+  (`tools/triage/examples/sample-results.json`).
+- **AI as a second opinion.** `npm run triage -- --ai` sends a short, redacted digest (titles,
+  file:line, first error lines; no traces or screenshots) to Claude through the local Claude
+  Code CLI and adds its view next to each rule verdict. It needs no API key in the repo and
+  never runs in CI. It uses Sonnet at medium effort by default (short classification
+  does not need the largest model); `--model` and `--effort` change that for a hard case.
+
+Example output: [sample-triage.md](tools/triage/examples/sample-triage.md). Try it on the sample
+report:
+
+```bash
+npm run triage -- --input tools/triage/examples/sample-results.json
+```
 
 ## Quality gates
 
@@ -194,7 +233,7 @@ from other people never run it.
 
 - [x] Playwright framework: UI, API, mobile, CI, step timeline reporter
 - [x] `perf/`: k6 smoke, load and stress scripts with thresholds (CI runs smoke)
-- [ ] `tools/`: AI triage that classifies failures as real bug, flaky or environment
+- [x] `tools/`: failure triage with rules in CI and an optional Claude second opinion
 - [ ] Python pytest API suite
 - [ ] Appium mobile tests on the Sauce Labs demo app
 
