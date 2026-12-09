@@ -18,6 +18,10 @@ updates:
     commit-message:
       prefix: build
       include: scope
+    ignore:
+      # Node types follow the Node major in .nvmrc; bump both together, by hand.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /
