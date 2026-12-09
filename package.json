@@ -23,8 +23,8 @@
     "triage": "tsx tools/triage/cli.ts"
   },
   "devDependencies": {
-    "@commitlint/cli": "^20.5.3",
-    "@commitlint/config-conventional": "^20.5.3",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.49.0",
     "@types/node": "^26.6.11",
