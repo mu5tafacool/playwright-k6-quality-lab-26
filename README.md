@@ -69,7 +69,7 @@ flowchart LR
 
 ## Quick start
 
-Requirements: Node.js 20+, Docker.
+Requirements: Node.js 26 (see `.nvmrc`; with nvm run `nvm use`), Docker.
 
 ```bash
 npm ci
