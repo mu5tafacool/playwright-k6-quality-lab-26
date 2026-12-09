@@ -156,6 +156,10 @@ job page.
   parallel and never depend on each other.
 - **Specs describe behaviour, page objects hold the how.** Locators live in page objects;
   page-object methods appear as named steps in reports through the `@step` decorator.
+- **CI runs in the official Playwright container.** Its version is read from the lockfile, so
+  the browser in CI always matches the project. No slow `playwright install --with-deps`.
+- **Dependencies stay current through tested PRs.** Dependabot opens weekly update PRs; a new
+  Playwright (and Chrome) only lands after the full suite passed on it and a code owner approved.
 
 ## Failure triage
 

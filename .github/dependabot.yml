@@ -1,0 +1,28 @@
+# Weekly update PRs. Every one runs the full CI, so a new Playwright (and with it a new Chrome
+# and a new test container) only lands after the suite passed on it and a code owner approved.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      playwright:
+        patterns: ['@playwright/*']
+      lint-and-format:
+        patterns: ['eslint*', '@eslint/*', 'typescript-eslint', 'prettier']
+      commit-tools:
+        patterns: ['@commitlint/*', 'husky']
+    commit-message:
+      prefix: build
+      include: scope
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: ci

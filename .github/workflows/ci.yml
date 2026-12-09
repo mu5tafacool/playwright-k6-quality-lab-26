@@ -32,16 +32,39 @@ jobs:
           --to ${{ github.event.pull_request.head.sha }}
           --verbose
 
+  playwright-version:
+    # Reads the Playwright version from the lockfile, so the test container below always matches
+    # it. Updating Playwright (e.g. a Dependabot PR) updates the container and its Chrome too.
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: package-lock.json
+          sparse-checkout-cone-mode: false
+      - id: read
+        run: >
+          echo "version=$(node -p
+          "require('./package-lock.json').packages['node_modules/@playwright/test'].version")"
+          >> "$GITHUB_OUTPUT"
+
   test:
+    needs: playwright-version
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Official Playwright image: browsers and system packages are already installed, so no
+    # slow `playwright install --with-deps` step that depends on Ubuntu package mirrors.
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
+      options: --ipc=host
     services:
       quickpizza:
         image: ghcr.io/grafana/quickpizza-local:latest
-        ports:
-          - 3333:3333
     env:
-      BASE_URL: http://localhost:3333
+      # Inside the container the app is reached by its service name, not localhost.
+      BASE_URL: http://quickpizza:3333
     steps:
       - uses: actions/checkout@v7
 
@@ -56,10 +79,13 @@ jobs:
       - run: npm run format:check
 
       - name: Wait for QuickPizza
-        run: timeout 60 bash -c 'until curl -sf http://localhost:3333/ > /dev/null; do sleep 2; done'
+        timeout-minutes: 2
+        run: >
+          until node -e "fetch(process.env.BASE_URL).then(r => process.exit(r.ok ? 0 : 1),
+          () => process.exit(1))"; do sleep 2; done
 
-      - run: npx playwright install --with-deps chromium
       - run: npx playwright test
+        timeout-minutes: 8
 
       # Explains failures in the job summary: environment, flaky, test data, test code, product bug.
       - name: Failure triage
