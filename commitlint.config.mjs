@@ -25,6 +25,9 @@ const headerMax = Number(process.env.COMMIT_HEADER_MAX ?? 72);
 
 export default {
   extends: ['@commitlint/config-conventional'],
+  // Dependabot writes its own messages ("build(deps): bump the playwright group across 1
+  // directory ..."), which can pass 72 characters. Its PRs are still tested and reviewed.
+  ignores: [(message) => message.includes('Signed-off-by: dependabot[bot]')],
   rules: {
     'type-enum': [
       ERROR,
