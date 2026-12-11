@@ -23,6 +23,18 @@ updates:
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
 
+  - package-ecosystem: uv
+    directory: /api-python
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      python:
+        patterns: ['*']
+    commit-message:
+      prefix: build
+      include: scope
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

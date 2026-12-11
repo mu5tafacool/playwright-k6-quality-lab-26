@@ -17,6 +17,8 @@ app by Grafana, running locally in Docker. Nothing in this repo touches a real p
   an identity check (QuickPizza silently accepts unknown tokens, so the suite verifies who it
   is logged in as)
 - **UI and API tests** sharing one typed API client
+- **The same API tested in Python too**: pytest with pydantic contract checks, ruff and strict
+  mypy ([api-python](api-python/README.md))
 - **Negative and security-minded API checks**: cross-user access, token handling, no user
   enumeration on login
 - **Known app bug documented as a test** (`test.fail()`) and tracked in
@@ -69,7 +71,7 @@ flowchart LR
 
 ## Quick start
 
-Requirements: Node.js 26 (see `.nvmrc`; with nvm run `nvm use`), Docker.
+Requirements: Node.js 26 (see `.nvmrc`; with nvm run `nvm use`), Docker. For the Python suite: [uv](https://docs.astral.sh/uv/).
 
 ```bash
 npm ci
@@ -92,6 +94,7 @@ Copy `.env.example` to `.env` only if you need to change the defaults.
 | `npx playwright test --ui`                   | Playwright UI mode                                |
 | `npx playwright test --repeat-each=10`       | Flakiness check                                   |
 | `npm run triage`                             | Explain the last run's failures                   |
+| `npm run test:py`                            | Python API suite (pytest, parallel)               |
 | `npm run lint`                               | Architecture and test-quality rules               |
 | `npm run lint:fix`                           | Fix lint problems that can be fixed automatically |
 | `DEBUG=qa npx playwright test --project=api` | API debug logs (secrets redacted)                 |
@@ -123,6 +126,7 @@ src/
   utils/        @step decorator, logger, redaction
 tests/
   api/  setup/  tools/  ui/
+api-python/     pytest API suite (client, pydantic models, fixtures)
 tools/
   triage/       failure triage (rules + optional Claude second opinion)
 .github/        CI workflow, PR and issue templates, CODEOWNERS
@@ -160,6 +164,22 @@ job page.
   the browser in CI always matches the project. No slow `playwright install --with-deps`.
 - **Dependencies stay current through tested PRs.** Dependabot opens weekly update PRs; a new
   Playwright (and Chrome) only lands after the full suite passed on it and a code owner approved.
+
+## One API, two languages
+
+The QuickPizza API is tested twice on purpose: in TypeScript with Playwright (`tests/api`) and in
+Python with pytest ([`api-python/`](api-python/README.md)). Both use the same design, so the
+choice of language is a detail, not a rewrite:
+
+| Idea                  | TypeScript (Playwright)           | Python (pytest)                          |
+| --------------------- | --------------------------------- | ---------------------------------------- |
+| Client, no assertions | `src/api/QuickPizzaClient.ts`     | `src/quickpizza_api/client.py`           |
+| Fresh user per test   | `newUser` / `userApi` fixtures    | `new_user` / `user_api` fixtures         |
+| Response shape        | TypeScript types, custom matchers | pydantic models (strict contract checks) |
+| Data-driven cases     | `for` loop over a table           | `@pytest.mark.parametrize`               |
+| Known app bug         | `test.fail()` + annotation        | `xfail(strict=True)` + `known_issue`     |
+| Parallel runs         | Playwright workers                | `pytest-xdist` (`-n auto`)               |
+| Static checks         | `tsc`, ESLint, Prettier           | mypy (strict), ruff                      |
 
 ## Failure triage
 
@@ -238,7 +258,7 @@ from other people never run it.
 - [x] Playwright framework: UI, API, mobile, CI, step timeline reporter
 - [x] `perf/`: k6 smoke, load and stress scripts with thresholds (CI runs smoke)
 - [x] `tools/`: failure triage with rules in CI and an optional Claude second opinion
-- [ ] Python pytest API suite
+- [x] Python pytest API suite ([api-python](api-python/README.md))
 - [ ] Appium mobile tests on the Sauce Labs demo app
 
 ## Author

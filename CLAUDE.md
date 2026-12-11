@@ -63,6 +63,17 @@ Test shape:
 - New app bugs found by tests: `test.fail()` with a `known issue` annotation plus a GitHub
   issue from the "Bug in the app under test" template.
 
+## Python API suite (`api-python/`)
+
+- Same layering as the TypeScript suite: tests → fixtures (`tests/conftest.py`) → client
+  (`src/quickpizza_api/client.py`). The client has no assertions; tests never build URLs.
+- Validate response bodies with the pydantic models in `models.py` (`response.parse(Model)`).
+  Use `Strict` models when the full contract is known, `Loose` when only some fields matter.
+- Every test that writes data gets its own user (`new_user`, `user_api`, `other_user_api`).
+- App bugs: `@pytest.mark.xfail(strict=True)` plus `@pytest.mark.known_issue(...)` and a GitHub
+  issue. Never a plain `skip`.
+- Before a commit: `npm run lint:py` (ruff, ruff format, mypy strict) and `npm run test:py`.
+
 ## Safety and privacy
 
 - Only test the local QuickPizza (`http://localhost:3333`). Never point UI, API or k6 tests at

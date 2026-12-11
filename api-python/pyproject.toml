@@ -1,0 +1,54 @@
+[project]
+name = "quickpizza-api-tests"
+version = "0.1.0"
+description = "pytest API suite for QuickPizza: the same API as the Playwright suite, tested in Python"
+requires-python = ">=3.13"
+dependencies = [
+  "httpx>=0.28",
+  "pydantic>=2.10",
+]
+
+[dependency-groups]
+dev = [
+  "mypy>=1.15",
+  "pytest>=8.3",
+  "pytest-xdist>=3.6",
+  "ruff>=0.9",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+markers = [
+  "smoke: fast checks that the API is up and the main flows work",
+  "known_issue(description): an app bug this test documents; it must keep failing until fixed",
+]
+# An xfail that starts passing fails the run, so a fixed bug cannot hide.
+xfail_strict = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = [
+  "E", "F", "W",  # pycodestyle, pyflakes
+  "I",            # import order
+  "B",            # likely bugs
+  "UP",           # modern Python syntax
+  "N",            # naming
+  "SIM",          # simpler code
+  "PT",           # pytest style
+  "RUF",          # ruff's own rules
+]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+mypy_path = "src"
+plugins = ["pydantic.mypy"]
+files = ["src", "tests"]

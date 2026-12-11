@@ -7,7 +7,7 @@ const WARN = 1;
 
 /** Scopes come from the project folders, so a new folder is a valid scope without editing this file. */
 function folderScopes() {
-  const roots = ['src', 'tests', 'perf', 'tools'];
+  const roots = ['src', 'tests', 'perf', 'tools', 'api-python'];
   const scopes = new Set(['deps', 'ci', 'readme', 'config', ...roots]);
   for (const root of roots) {
     try {

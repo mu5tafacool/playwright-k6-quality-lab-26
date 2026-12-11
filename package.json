@@ -20,7 +20,9 @@
     "prepare": "husky",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "triage": "tsx tools/triage/cli.ts"
+    "triage": "tsx tools/triage/cli.ts",
+    "test:py": "cd api-python && uv run pytest -n auto",
+    "lint:py": "cd api-python && uv run ruff check . && uv run ruff format --check . && uv run mypy"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
