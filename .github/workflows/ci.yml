@@ -102,6 +102,56 @@ jobs:
             test-results/triage.*
           retention-days: 14
 
+  api-python:
+    # The same API tested in Python: pytest + pydantic contract checks, ruff and mypy.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: api-python
+    services:
+      quickpizza:
+        image: ghcr.io/grafana/quickpizza-local:latest
+        ports:
+          - 3333:3333
+    steps:
+      - uses: actions/checkout@v7
+
+      # setup-uv publishes no floating major tag (v10), so pin the exact release by commit.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: api-python/uv.lock
+
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+
+      - name: Wait for QuickPizza
+        timeout-minutes: 2
+        run: until curl -sf http://localhost:3333/ > /dev/null; do sleep 2; done
+
+      - run: uv run pytest -n auto --junitxml=results/junit.xml
+        timeout-minutes: 5
+
+      - name: Add results to the job page
+        if: ${{ !cancelled() }}
+        run: >
+          uv run python -c "import xml.etree.ElementTree as E;
+          s=E.parse('results/junit.xml').getroot().find('testsuite');
+          t,f,e,k=(int(s.get(x)) for x in ('tests','failures','errors','skipped'));
+          print(f'## pytest API suite\n\n{t-f-e-k} passed, {f} failed, {e} errors, {k} skipped or expected failures')"
+          >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: pytest-results
+          path: api-python/results/
+          retention-days: 14
+
   perf-smoke:
     # Only the smoke script runs in CI; load and stress are run on demand, locally.
     runs-on: ubuntu-latest

@@ -8,3 +8,11 @@ playwright-report/
 *.log
 perf/results/
 .DS_Store
+
+# Python (api-python)
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+api-python/results/

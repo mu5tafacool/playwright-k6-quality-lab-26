@@ -1,4 +1,9 @@
-# Fast checks only; the full suite runs in CI.
+# Fast checks only; the full suites run in CI.
 npm run typecheck
 npm run lint
 npm run format:check
+
+# Python checks only when Python files are part of the commit.
+if git diff --cached --name-only | grep -q '^api-python/'; then
+  npm run lint:py
+fi
