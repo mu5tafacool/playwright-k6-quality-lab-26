@@ -22,6 +22,9 @@ updates:
       # Node types follow the Node major in .nvmrc; bump both together, by hand.
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
+      # A TypeScript major lands only when typescript-eslint supports it (see its peer range).
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: uv
     directory: /api-python
