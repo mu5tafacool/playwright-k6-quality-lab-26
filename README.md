@@ -218,16 +218,21 @@ npm run triage -- --input tools/triage/examples/sample-results.json
 
 Rules are checked by tools, so they hold no matter who (or which AI assistant) writes the code.
 
-| Rule                                                         | Enforced by                              |
-| ------------------------------------------------------------ | ---------------------------------------- |
-| Specs never query the page; locators live in page objects    | ESLint (`no-restricted-syntax`)          |
-| Specs import `test`/`expect` from `@/fixtures/baseTest` only | ESLint (`no-restricted-imports`)         |
-| No hard waits, `networkidle`, `force: true`, `test.only`     | ESLint (`eslint-plugin-playwright`)      |
-| No `if` inside tests; every test asserts something           | ESLint (`eslint-plugin-playwright`)      |
-| Framework code (`src/`) never imports from `tests/`          | ESLint (`no-restricted-imports`)         |
-| Conventional Commits, header at most 72 characters           | commitlint, in a git hook and in CI      |
-| Types, formatting and lint pass before every commit          | husky pre-commit hook                    |
-| Nothing reaches `main` without a green pull request          | GitHub ruleset and required status check |
+| Rule                                                         | Enforced by                         |
+| ------------------------------------------------------------ | ----------------------------------- |
+| Specs never query the page; locators live in page objects    | ESLint (`no-restricted-syntax`)     |
+| Specs import `test`/`expect` from `@/fixtures/baseTest` only | ESLint (`no-restricted-imports`)    |
+| No hard waits, `networkidle`, `force: true`, `test.only`     | ESLint (`eslint-plugin-playwright`) |
+| No `if` inside tests; every test asserts something           | ESLint (`eslint-plugin-playwright`) |
+| Framework code (`src/`) never imports from `tests/`          | ESLint (`no-restricted-imports`)    |
+| Conventional Commits, header at most 72 characters           | commitlint, in a git hook and in CI |
+| Types, formatting and lint pass before every commit          | husky pre-commit hook               |
+| Python code is typed and linted (when `api-python/` changes) | husky pre-commit hook (ruff, mypy)  |
+| Nothing reaches `main` without a green pull request          | GitHub ruleset and required checks  |
+
+The ruleset on `main` asks for a pull request, one approval from a code owner and two green
+required checks: `test` (the Playwright suite) and `api-python` (the pytest suite). The branch
+must also be up to date with `main` before it merges, so checks always run on the code that lands.
 
 Rules that need judgement (reuse before adding a method, one behaviour per test, locator
 priority) are written down in [CLAUDE.md](CLAUDE.md) and in the
@@ -242,7 +247,7 @@ same pull request, CI and review as anyone else's.
 2. Claude works on its own branch, follows [CLAUDE.md](CLAUDE.md), runs typecheck, lint and
    Prettier, and commits as `claude[bot]`.
 3. Claude opens a pull request only after the owner approves it in the issue.
-4. CI runs the commit check, the full suite and the k6 smoke test.
+4. CI runs the commit check, both test suites (Playwright and pytest) and the k6 smoke test.
 5. [CODEOWNERS](.github/CODEOWNERS) asks the owner for a review. The ruleset blocks the merge
    until a code owner approves.
 
