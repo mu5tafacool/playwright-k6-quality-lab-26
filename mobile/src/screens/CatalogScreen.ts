@@ -1,22 +1,28 @@
 // The product catalog: the first screen after launch.
-// Locators use accessibility ids (`~...`), which Android and iOS both support.
-import { $, $$ } from '@wdio/globals';
+import { $$ } from '@wdio/globals';
 
-export class CatalogScreen {
-  private get productList() {
-    return $('~Displays all products of catalog');
-  }
+import { a11y } from '../selectors.ts';
+import { BaseScreen } from './BaseScreen.ts';
 
-  private get productTitles() {
-    return $$('~Product Title');
-  }
+const locators = {
+  productList: a11y('Displays all products of catalog'),
+  productTitle: a11y('Product Title'),
+  productImage: a11y('Product Image'),
+};
 
-  async waitUntilShown(): Promise<void> {
-    await this.productList.waitForDisplayed();
-  }
+class CatalogScreen extends BaseScreen {
+  protected readonly trait = locators.productList;
 
   async visibleProductNames(): Promise<string[]> {
-    return this.productTitles.map((title) => title.getText());
+    return this.textsOf(locators.productTitle);
+  }
+
+  /** Opens a product by its name. The title is not tappable, so tap the image of the same card. */
+  async openProduct(name: string): Promise<void> {
+    const names = await this.visibleProductNames();
+    const index = names.indexOf(name);
+    if (index === -1) throw new Error(`"${name}" is not on screen. Visible: ${names.join(', ')}`);
+    await $$(locators.productImage)[index].click();
   }
 }
 

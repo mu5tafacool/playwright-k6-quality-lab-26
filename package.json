@@ -27,7 +27,9 @@
     "test:py": "cd api-python && uv run pytest -n auto",
     "lint:py": "cd api-python && uv run ruff check . && uv run ruff format --check . && uv run mypy",
     "mobile:fetch-app": "npm run fetch-app -w mobile --",
-    "test:mobile": "npm run test:android -w mobile"
+    "test:mobile": "npm run test:android -w mobile",
+    "mobile:devices": "adb devices",
+    "mobile:emulator": "emulator -avd \"$(emulator -list-avds | head -n 1)\" -no-snapshot-save"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
