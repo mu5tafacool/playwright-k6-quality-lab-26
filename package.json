@@ -4,6 +4,9 @@
   "private": true,
   "description": "Playwright + TypeScript, k6 and AI-assisted failure triage against the open-source QuickPizza demo app",
   "license": "MIT",
+  "workspaces": [
+    "mobile"
+  ],
   "scripts": {
     "app:up": "docker compose up -d --wait",
     "app:down": "docker compose down",
