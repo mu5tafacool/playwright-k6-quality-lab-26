@@ -10,6 +10,7 @@ export const a11y = (label: string): string => `~${label}`;
 /** Android resource id, for elements the app gives no accessibility id. */
 export const resourceId = (name: string): string => `id=${androidPackage}:id/${name}`;
 
-/** Every Android element whose resource id ends with the suffix, e.g. all "...ErrorTV" messages. */
-export const resourceIdsEndingWith = (suffix: string): string =>
-  `android=new UiSelector().resourceIdMatches(".*:id/.*${suffix}$")`;
+/** The scrollable area of the screen's content (the app's side menu has its own, ignored here). */
+export const scrollableArea = (): string =>
+  `android=new UiSelector().resourceId("${androidPackage}:id/fragment_container")` +
+  '.childSelector(new UiSelector().scrollable(true))';

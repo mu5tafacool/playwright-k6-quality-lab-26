@@ -71,6 +71,10 @@ config/                 wdio.shared.conf.ts + wdio.android.conf.ts
 
 - **Fresh app per test.** `beforeTest` clears the app data and opens it again, so no cart or
   signed-in user leaks from one test into the next. Tests can run in any order.
+- **Any screen size.** A screen's `trait` (the element that proves it is shown) sits at its top.
+  Taps, typing and reads scroll to their element first when it is off screen, with short swipes
+  inside the app's scroll area (a long swipe from the bottom edge is Android's "go home" gesture).
+  CI runs on a small 320x640 emulator, so this is checked on every pull request.
 - **Pinned app.** `app.config.json` holds the app version, download URL and SHA-256. The file is
   downloaded once to `mobile/apps/` (not in git) and refused if the checksum does not match.
 - **One Appium per run.** `@wdio/appium-service` starts and stops the local Appium server from

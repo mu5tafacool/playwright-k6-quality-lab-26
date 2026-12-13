@@ -10,7 +10,7 @@ const locators = {
 };
 
 class ProductScreen extends BaseScreen {
-  protected readonly trait = locators.addToCart;
+  protected readonly trait = locators.name;
 
   async name(): Promise<string> {
     return this.textOf(locators.name);

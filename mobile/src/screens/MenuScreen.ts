@@ -1,6 +1,4 @@
 // The side menu (drawer). Only the items the suite uses are modelled.
-import { $ } from '@wdio/globals';
-
 import { a11y } from '../selectors.ts';
 import { BaseScreen } from './BaseScreen.ts';
 
@@ -12,6 +10,7 @@ const locators = {
 
 class MenuScreen extends BaseScreen {
   protected readonly trait = locators.menu;
+  protected override readonly scrollArea = locators.menu;
 
   async openLogin(): Promise<void> {
     await this.tap(locators.logIn);
@@ -19,7 +18,7 @@ class MenuScreen extends BaseScreen {
 
   /** The menu offers "Log Out" instead of "Log In" once a user is signed in. */
   async showsLogOut(): Promise<boolean> {
-    return $(locators.logOut).isDisplayed();
+    return this.isPresent(locators.logOut);
   }
 }
 

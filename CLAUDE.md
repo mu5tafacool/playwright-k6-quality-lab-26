@@ -86,6 +86,8 @@ Test shape:
   (`resourceId`) → text. Never XPath, never screen coordinates.
 - Every test starts from a fresh app (`beforeTest` clears app data), so tests never depend on
   each other.
+- A screen's `trait` must be an element at the top of the screen. Use `BaseScreen` helpers
+  (`tap`, `fill`, `textOf`, `isPresent`); they scroll to the element on small screens.
 - App bugs: `knownIssue(title, issue, body)` from `@mobile/known-issue.ts`. Never `.skip`.
 - The app version and its SHA-256 are pinned in `mobile/app.config.json`; update both together.
 - Only test the Sauce Labs demo app on an emulator or a test device.

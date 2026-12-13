@@ -12,7 +12,7 @@ const locators = {
 };
 
 class LoginScreen extends BaseScreen {
-  protected readonly trait = locators.submit;
+  protected readonly trait = locators.username;
 
   /** Empty fields are left untouched, so validation of missing values can be tested. */
   async logInAs({ username, password }: Credentials): Promise<void> {

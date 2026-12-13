@@ -40,14 +40,13 @@ describe('Checkout', () => {
 
     await shippingAddressScreen.submit();
 
-    const errors = await shippingAddressScreen.errors();
-    expect(errors).toHaveLength(5);
-    expect(errors.slice(0, 4)).toEqual([
-      'Please provide your full name.',
-      'Please provide your address.',
-      'Please provide your city.',
-      'Please provide your zip',
-    ]);
+    expect(await shippingAddressScreen.requiredFieldErrors()).toEqual({
+      fullName: 'Please provide your full name.',
+      addressLine1: 'Please provide your address.',
+      city: 'Please provide your city.',
+      zip: 'Please provide your zip',
+      country: expect.stringMatching(/^Please provide your/),
+    });
   });
 
   knownIssue(
@@ -58,8 +57,8 @@ describe('Checkout', () => {
 
       await shippingAddressScreen.submit();
 
-      const errors = await shippingAddressScreen.errors();
-      expect(errors.at(-1)).toMatch(/country/i);
+      const { country } = await shippingAddressScreen.requiredFieldErrors();
+      expect(country).toMatch(/country/i);
     },
   );
 
