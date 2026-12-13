@@ -152,6 +152,81 @@ jobs:
           path: api-python/results/
           retention-days: 14
 
+  mobile:
+    # Native Android app tests (Appium + WebdriverIO) on an emulator. Linux runners support
+    # hardware acceleration (KVM), so the emulator is fast enough without a macOS runner.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      API_LEVEL: 34
+      TARGET: google_apis
+      ARCH: x86_64
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck -w mobile
+
+      # The app is pinned by version and checksum in app.config.json; cache it under that hash.
+      - uses: actions/cache@v6
+        with:
+          path: mobile/apps
+          key: mobile-app-${{ hashFiles('mobile/app.config.json') }}
+      - run: npm run mobile:fetch-app
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # First run creates the emulator and saves a booted snapshot; later runs start from it.
+      - uses: actions/cache@v6
+        id: avd-cache
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-${{ env.API_LEVEL }}-${{ env.TARGET }}-${{ env.ARCH }}
+
+      # android-emulator-runner publishes no floating major tag we rely on; pin the release commit.
+      - name: Create emulator snapshot
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: ${{ env.TARGET }}
+          arch: ${{ env.ARCH }}
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: echo "Emulator snapshot created."
+
+      - name: Mobile tests
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: ${{ env.TARGET }}
+          arch: ${{ env.ARCH }}
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: npm run test:mobile
+
+      - name: Upload Appium logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: mobile-reports
+          path: mobile/reports/
+          retention-days: 14
+
   perf-smoke:
     # Only the smoke script runs in CI; load and stress are run on demand, locally.
     runs-on: ubuntu-latest

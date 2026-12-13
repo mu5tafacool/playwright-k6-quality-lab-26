@@ -83,6 +83,59 @@ export default tseslint.config(
     },
   },
 
+  // Mobile framework code (Appium + WebdriverIO): same layering, never reaches into specs.
+  {
+    files: ['mobile/src/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['**/tests/**'], message: 'mobile/src/ must not import from tests/.' },
+          ],
+        },
+      ],
+    },
+  },
+
+  // Mobile specs: behaviour only. Locators live in screen objects (mobile/src/screens).
+  {
+    files: ['mobile/tests/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'CallExpression[callee.name=/^\\$\\$?$/]',
+          message: 'Specs must not query elements. Add a locator or action to a screen object.',
+        },
+        {
+          selector:
+            'CallExpression[callee.object.name=/^(it|describe)$/][callee.property.name=/^(only|skip)$/]',
+          message: 'No focused or skipped tests. Mark app bugs with knownIssue() instead of skip.',
+        },
+      ],
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@wdio/globals',
+              importNames: ['$', '$$', 'browser', 'driver'],
+              message:
+                'Specs import only expect from @wdio/globals; device access lives in screens.',
+            },
+          ],
+          patterns: [
+            {
+              group: ['**/src/**'],
+              message: "Use the '@mobile/' alias (for example '@mobile/screens/CartScreen.ts').",
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   // k6 scripts run in the k6 runtime, not Node.
   {
     files: ['perf/**/*.js'],
