@@ -5,6 +5,9 @@
   "description": "Appium + WebdriverIO tests for the Sauce Labs My Demo App (Android first, iOS-ready)",
   "license": "MIT",
   "type": "module",
+  "scripts": {
+    "fetch-app": "tsx scripts/fetch-app.ts"
+  },
   "devDependencies": {
     "@wdio/appium-service": "^10.2.0",
     "@wdio/cli": "^10.2.0",
