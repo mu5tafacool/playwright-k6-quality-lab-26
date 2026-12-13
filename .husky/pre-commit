@@ -7,3 +7,8 @@ npm run format:check
 if git diff --cached --name-only | grep -q '^api-python/'; then
   npm run lint:py
 fi
+
+# Mobile suite has its own TypeScript settings; check them only when mobile files change.
+if git diff --cached --name-only | grep -q '^mobile/'; then
+  npm run typecheck -w mobile
+fi

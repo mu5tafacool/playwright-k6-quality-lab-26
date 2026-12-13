@@ -3,10 +3,13 @@
 [![CI](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/actions/workflows/ci.yml/badge.svg)](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/actions/workflows/ci.yml)
 
 A test automation portfolio project: a **Playwright + TypeScript** framework for UI and API
-testing, with performance tests (k6) and AI failure triage on the roadmap.
+testing, a pytest API suite, performance tests (k6), AI failure triage and native Android tests
+with **Appium + WebdriverIO**.
 
-The system under test is [QuickPizza](https://github.com/grafana/quickpizza), an open-source demo
-app by Grafana, running locally in Docker. Nothing in this repo touches a real production system.
+The web system under test is [QuickPizza](https://github.com/grafana/quickpizza), an open-source
+demo app by Grafana, running locally in Docker. The mobile suite tests the
+[Sauce Labs My Demo App](https://github.com/saucelabs/my-demo-app-android), an open-source demo
+shop, on an Android emulator. Nothing in this repo touches a real production system.
 
 ## What it shows
 
@@ -19,9 +22,12 @@ app by Grafana, running locally in Docker. Nothing in this repo touches a real p
 - **UI and API tests** sharing one typed API client
 - **The same API tested in Python too**: pytest with pydantic contract checks, ruff and strict
   mypy ([api-python](api-python/README.md))
+- **Native Android tests** with Appium and WebdriverIO: screen objects, a pinned app checked by
+  SHA-256, a fresh app per test and an emulator in CI ([mobile](mobile/README.md))
 - **Negative and security-minded API checks**: cross-user access, token handling, no user
   enumeration on login
-- **Known app bug documented as a test** (`test.fail()`) and tracked in
+- **Known app bugs documented as tests** (`test.fail()`, `xfail`, `knownIssue()`): they fail
+  loudly once the bug is fixed; the QuickPizza one is tracked in
   [issue #3](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/3)
 - **Custom step timeline reporter**: slowest steps, flaky tests and a per-step timeline for
   every failure, written to the GitHub Actions job summary
@@ -71,7 +77,9 @@ flowchart LR
 
 ## Quick start
 
-Requirements: Node.js 26 (see `.nvmrc`; with nvm run `nvm use`), Docker. For the Python suite: [uv](https://docs.astral.sh/uv/).
+Requirements: Node.js 26 (see `.nvmrc`; with nvm run `nvm use`), Docker. For the Python suite:
+[uv](https://docs.astral.sh/uv/). For the mobile suite: Android Studio with one virtual device
+(see [mobile/README.md](mobile/README.md)).
 
 ```bash
 npm ci
@@ -95,6 +103,10 @@ Copy `.env.example` to `.env` only if you need to change the defaults.
 | `npx playwright test --repeat-each=10`       | Flakiness check                                   |
 | `npm run triage`                             | Explain the last run's failures                   |
 | `npm run test:py`                            | Python API suite (pytest, parallel)               |
+| `npm run mobile:emulator`                    | Starts the first Android virtual device           |
+| `npm run mobile:devices`                     | Lists running devices and emulators               |
+| `npm run mobile:fetch-app`                   | Downloads the pinned demo app (SHA-256 checked)   |
+| `npm run test:mobile`                        | Appium Android suite (emulator must be running)   |
 | `npm run lint`                               | Architecture and test-quality rules               |
 | `npm run lint:fix`                           | Fix lint problems that can be fixed automatically |
 | `DEBUG=qa npx playwright test --project=api` | API debug logs (secrets redacted)                 |
@@ -127,6 +139,7 @@ src/
 tests/
   api/  setup/  tools/  ui/
 api-python/     pytest API suite (client, pydantic models, fixtures)
+mobile/         Appium + WebdriverIO Android suite (own npm workspace)
 tools/
   triage/       failure triage (rules + optional Claude second opinion)
 .github/        CI workflow, PR and issue templates, CODEOWNERS
@@ -181,6 +194,20 @@ choice of language is a detail, not a rewrite:
 | Parallel runs         | Playwright workers                | `pytest-xdist` (`-n auto`)               |
 | Static checks         | `tsc`, ESLint, Prettier           | mypy (strict), ruff                      |
 
+## Web and native mobile
+
+The repo has two kinds of mobile tests, on purpose:
+
+| Question       | Playwright `mobile` project              | Appium suite (`mobile/`)              |
+| -------------- | ---------------------------------------- | ------------------------------------- |
+| What is tested | The QuickPizza website on a phone screen | A native Android app                  |
+| Runs on        | Chromium emulating a Pixel 7             | Android emulator (UiAutomator2)       |
+| Locators       | Role, label, text (DOM)                  | Accessibility id, resource id         |
+| Objects        | Page objects (`src/pages`)               | Screen objects (`mobile/src/screens`) |
+| Shared         | Layers, locator priority, lint rules     | Layers, locator priority, lint rules  |
+
+Locators are not shared between web and native: the UI trees are different. The design is shared.
+
 ## Failure triage
 
 `npm run triage` reads `test-results/results.json` after a run and explains every failure:
@@ -228,6 +255,8 @@ Rules are checked by tools, so they hold no matter who (or which AI assistant) w
 | Conventional Commits, header at most 72 characters           | commitlint, in a git hook and in CI |
 | Types, formatting and lint pass before every commit          | husky pre-commit hook               |
 | Python code is typed and linted (when `api-python/` changes) | husky pre-commit hook (ruff, mypy)  |
+| Mobile specs never call `$`/`$$` or the driver; no `.skip`   | ESLint (`no-restricted-syntax`)     |
+| Mobile types are checked (when `mobile/` changes)            | husky pre-commit hook               |
 | Nothing reaches `main` without a green pull request          | GitHub ruleset and required checks  |
 
 The ruleset on `main` asks for a pull request, one approval from a code owner and two green
@@ -247,7 +276,7 @@ same pull request, CI and review as anyone else's.
 2. Claude works on its own branch, follows [CLAUDE.md](CLAUDE.md), runs typecheck, lint and
    Prettier, and commits as `claude[bot]`.
 3. Claude opens a pull request only after the owner approves it in the issue.
-4. CI runs the commit check, both test suites (Playwright and pytest) and the k6 smoke test.
+4. CI runs the commit check, the Playwright, pytest and Android suites and the k6 smoke test.
 5. [CODEOWNERS](.github/CODEOWNERS) asks the owner for a review. The ruleset blocks the merge
    until a code owner approves.
 
@@ -264,7 +293,8 @@ from other people never run it.
 - [x] `perf/`: k6 smoke, load and stress scripts with thresholds (CI runs smoke)
 - [x] `tools/`: failure triage with rules in CI and an optional Claude second opinion
 - [x] Python pytest API suite ([api-python](api-python/README.md))
-- [ ] Appium mobile tests on the Sauce Labs demo app
+- [x] Appium mobile tests on the Sauce Labs demo app ([mobile](mobile/README.md))
+- [ ] iOS run of the same mobile suite (XCUITest)
 
 ## Author
 

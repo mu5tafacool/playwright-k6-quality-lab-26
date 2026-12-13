@@ -8,8 +8,8 @@ every change. These rules apply to any assistant (Claude Code or other) working 
 - Conventional Commits, enforced by commitlint (`commitlint.config.mjs`) through a git hook
   and again in CI: `type(scope): subject`, header at most 72 characters.
   - Types: `feat`, `fix`, `test`, `perf`, `docs`, `ci`, `chore`, `refactor`, `build`, `revert`.
-  - Scope is optional. Folder names under `src/`, `tests/`, `perf/`, `tools/` are known scopes;
-    other scopes only warn.
+  - Scope is optional. Folder names under `src/`, `tests/`, `perf/`, `tools/`, `api-python/`
+    and `mobile/` are known scopes; other scopes only warn.
   - Put details in the body, never in the header.
 - One branch per change, named like the commit type: `feat/...`, `fix/...`, `docs/...`, `chore/...`.
 - Never commit to `main` directly; `main` is protected and only takes green pull requests.
@@ -74,10 +74,31 @@ Test shape:
   issue. Never a plain `skip`.
 - Before a commit: `npm run lint:py` (ruff, ruff format, mypy strict) and `npm run test:py`.
 
+## Mobile suite (`mobile/`)
+
+- Own npm workspace: Appium (UiAutomator2) + WebdriverIO + Mocha, TypeScript. See
+  `mobile/README.md`.
+- Same layering: specs (`tests/*.e2e.ts`) → flows (`src/flows`) → screens (`src/screens`, on top
+  of `BaseScreen`) / components (`src/components`) → `src/selectors.ts`.
+- Specs never call `$`, `$$`, `browser` or `driver`; they use screens and flows, imported with the
+  `@mobile/` alias. ESLint enforces this.
+- Build every locator with `src/selectors.ts`. Priority: accessibility id (`a11y`) → resource id
+  (`resourceId`) → text. Never XPath, never screen coordinates.
+- Every test starts from a fresh app (`beforeTest` clears app data), so tests never depend on
+  each other.
+- A screen's `trait` must be an element at the top of the screen. Use `BaseScreen` helpers
+  (`tap`, `fill`, `textOf`, `isPresent`); they scroll to the element on small screens.
+- App bugs: `knownIssue(title, issue, body)` from `@mobile/known-issue.ts`. Never `.skip`.
+- The app version and its SHA-256 are pinned in `mobile/app.config.json`; update both together.
+- Only test the Sauce Labs demo app on an emulator or a test device.
+- Before a commit: `npm run typecheck -w mobile`, and `npm run test:mobile` with an emulator
+  running for any change under `mobile/src` or `mobile/tests`.
+
 ## Safety and privacy
 
 - Only test the local QuickPizza (`http://localhost:3333`). Never point UI, API or k6 tests at
   a real website.
+- The mobile suite only tests the Sauce Labs My Demo App, a public demo app.
 - No secrets, tokens, real credentials or personal data in code, logs, reports or commits.
   `.env` stays out of git.
 - Write all code fresh; do not copy code from other projects or employers.

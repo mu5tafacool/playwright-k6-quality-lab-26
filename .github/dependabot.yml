@@ -15,6 +15,11 @@ updates:
         patterns: ['eslint*', '@eslint/*', 'typescript-eslint', 'prettier']
       commit-tools:
         patterns: ['@commitlint/*', 'husky']
+      # Mobile suite: Appium server + driver move together, WebdriverIO packages move together.
+      appium:
+        patterns: ['appium', 'appium-*']
+      webdriverio:
+        patterns: ['webdriverio', '@wdio/*']
     commit-message:
       prefix: build
       include: scope

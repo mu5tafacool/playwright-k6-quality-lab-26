@@ -1,0 +1,17 @@
+{
+  // The mobile suite has its own TypeScript settings so WebdriverIO's global types
+  // (browser, $, expect) never leak into the Playwright suite at the repo root.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022"],
+    "types": ["node", "@wdio/globals/types", "@wdio/mocha-framework", "@wdio/appium-service"],
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "paths": {
+      "@mobile/*": ["./src/*"]
+    }
+  },
+  "include": ["src", "tests", "config", "scripts"]
+}

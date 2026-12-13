@@ -16,3 +16,7 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 api-python/results/
+
+# Mobile (Appium)
+mobile/apps/
+mobile/reports/
