@@ -6,6 +6,8 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "test:android": "wdio run config/wdio.android.conf.ts",
+    "typecheck": "tsc --noEmit",
     "fetch-app": "tsx scripts/fetch-app.ts"
   },
   "devDependencies": {
