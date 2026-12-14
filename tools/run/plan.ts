@@ -28,13 +28,8 @@ export interface Plan {
 export type SuiteFiles = Record<Suite, string[]>;
 
 const PLAYWRIGHT_PROJECTS: Partial<Record<Suite, string[]>> = {
-  ui: [
-    'ui',
-    'ui-signed-in',
-    'mobile-web',
-    // Defined in playwright.config.ts only when ALL_BROWSERS=true (the nightly).
-    ...(process.env.ALL_BROWSERS === 'true' ? ['firefox', 'webkit'] : []),
-  ],
+  // Firefox and WebKit are nightly-only projects (ALL_BROWSERS=true); qa keeps to Chromium.
+  ui: ['ui', 'ui-signed-in', 'mobile-web'],
   api: ['api'],
   tools: ['tools'],
 };

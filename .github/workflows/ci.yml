@@ -120,6 +120,9 @@ jobs:
       BASE_URL: http://quickpizza:3333
       # The nightly adds Firefox and WebKit projects (playwright.config.ts).
       ALL_BROWSERS: ${{ needs.setup.outputs.nightly }}
+      # Firefox refuses to start when $HOME belongs to another user, as GitHub's /github/home
+      # does inside a container (Playwright docs: "Firefox in GitHub Actions containers").
+      HOME: /root
     steps:
       - uses: actions/checkout@v7
 
