@@ -208,12 +208,20 @@ local QuickPizza.
 
 | Command               | Scenario                                         | Key thresholds                   |
 | --------------------- | ------------------------------------------------ | -------------------------------- |
-| `npm run perf:smoke`  | 1 user, 30 s (runs in CI on every PR)            | errors < 1%, p95 < 500 ms        |
+| `npm run perf:smoke`  | 1 user, 30 s (runs in CI when `perf/` changes)   | errors < 1%, p95 < 500 ms        |
 | `npm run perf:load`   | ramp to 20 users, hold 2 min                     | p95 < 800 ms, p99 < 1.5 s        |
 | `npm run perf:stress` | arrival rate 5 → 100 req/s, find the break point | aborts if errors > 5%, p95 < 2 s |
 
 Each run writes a markdown and JSON summary to `perf/results/`; CI adds the smoke summary to the
 job page.
+
+- **One account per virtual user.** `setup()` registers a pool of users in parallel batches (200
+  for stress, about 5 s) and each virtual user signs in as its own one, like real traffic: no
+  account collects every rating of the run, and per-user locks or limits would behave as in
+  production.
+- **Only the journeys are measured.** k6 counts `setup()` requests in its plain metrics, so every
+  script runs a scenario named `journey` and thresholds and summaries read
+  `metric{scenario:journey}`. Registering 200 users never moves a percentile.
 
 ## Design decisions
 

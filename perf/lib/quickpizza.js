@@ -1,4 +1,5 @@
 import { check, fail, group } from 'k6';
+import exec from 'k6/execution';
 import http from 'k6/http';
 import { Trend } from 'k6/metrics';
 import { BASE_URL } from './config.js';
@@ -8,20 +9,42 @@ export const recommendationTime = new Trend('pizza_recommendation_time', true);
 
 const json = { 'Content-Type': 'application/json' };
 
-/** Registers one user for the whole run and returns its token (called from setup()). */
-export function createUser() {
-  const user = {
-    username: `k6_${Date.now().toString(36)}_${Math.floor(Math.random() * 1e6)}`,
-    password: `pw_${Math.random().toString(36).slice(2, 12)}`,
-  };
-  const created = http.post(`${BASE_URL}/api/users`, JSON.stringify(user), { headers: json });
-  if (created.status !== 201) fail(`setup: register returned ${created.status}`);
+const runId = Date.now().toString(36);
 
-  const login = http.post(`${BASE_URL}/api/users/token/login`, JSON.stringify(user), {
-    headers: json,
-  });
-  if (login.status !== 200) fail(`setup: login returned ${login.status}`);
-  return login.json('token');
+/**
+ * Registers `count` users and returns their tokens (called from setup(), once per run).
+ * Real traffic comes from many users, so every virtual user signs in as its own user: one
+ * account's data (its ratings list) stays the size a real user's would, and no single account
+ * becomes a hot spot. Users are created in parallel batches to keep setup() short.
+ */
+export function createUsers(count, batchSize = 20) {
+  const tokens = [];
+  for (let start = 0; start < count; start += batchSize) {
+    const users = Array.from({ length: Math.min(batchSize, count - start) }, (_, i) => ({
+      username: `k6_${runId}_${start + i}`,
+      password: `pw_${Math.random().toString(36).slice(2, 12)}`,
+    }));
+    const post = (path, user) => [
+      'POST',
+      `${BASE_URL}${path}`,
+      JSON.stringify(user),
+      { headers: json, tags: { name: `setup ${path}` } },
+    ];
+
+    for (const res of http.batch(users.map((u) => post('/api/users', u)))) {
+      if (res.status !== 201) fail(`setup: register returned ${res.status}`);
+    }
+    for (const res of http.batch(users.map((u) => post('/api/users/token/login', u)))) {
+      if (res.status !== 200) fail(`setup: login returned ${res.status}`);
+      tokens.push(res.json('token'));
+    }
+  }
+  return tokens;
+}
+
+/** The token of this virtual user's own account. Needs as many tokens as the run has VUs. */
+export function myToken(tokens) {
+  return tokens[(exec.vu.idInTest - 1) % tokens.length];
 }
 
 function auth(token) {
