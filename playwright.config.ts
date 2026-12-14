@@ -39,7 +39,7 @@ export default defineConfig({
     },
     {
       // Same guest journeys on a phone-sized touch device.
-      name: 'mobile',
+      name: 'mobile-web',
       testDir: './tests/ui/guest',
       use: { ...devices['Pixel 7'] },
     },

@@ -12,6 +12,7 @@ dependencies = [
 dev = [
   "mypy>=1.15",
   "pytest>=8.3",
+  "pytest-repeat>=0.9",
   "pytest-xdist>=3.6",
   "ruff>=0.9",
 ]
@@ -23,10 +24,8 @@ package = false
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = ["-ra", "--strict-markers", "--strict-config"]
-markers = [
-  "smoke: fast checks that the API is up and the main flows work",
-  "known_issue(description): an app bug this test documents; it must keep failing until fixed",
-]
+# Markers (smoke, security, ratings, ...) are registered from ../tags.json in tests/conftest.py,
+# the tag list shared with the TypeScript suites. --strict-markers rejects any other name.
 # An xfail that starts passing fails the run, so a fixed bug cannot hide.
 xfail_strict = true
 
