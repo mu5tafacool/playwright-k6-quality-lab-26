@@ -219,7 +219,12 @@ jobs:
           disable-animations: true
           script: npm run test:mobile
 
-      - name: Upload Appium logs
+      - name: Add results to the job page
+        if: ${{ !cancelled() && hashFiles('mobile/reports/summary.md') != '' }}
+        run: cat mobile/reports/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      # Appium logs, plus a screenshot and UI tree (XML) for every failed test.
+      - name: Upload mobile reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
