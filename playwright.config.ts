@@ -43,6 +43,13 @@ export default defineConfig({
       testDir: './tests/ui/guest',
       use: { ...devices['Pixel 7'] },
     },
+    // Nightly only (ALL_BROWSERS=true): the guest journeys in the other two browser engines.
+    ...(process.env.ALL_BROWSERS === 'true'
+      ? [
+          { name: 'firefox', testDir: './tests/ui/guest', use: { ...devices['Desktop Firefox'] } },
+          { name: 'webkit', testDir: './tests/ui/guest', use: { ...devices['Desktop Safari'] } },
+        ]
+      : []),
     { name: 'api', testDir: './tests/api' },
     // Unit tests for the scripts in tools/ (failure triage). No app or browser.
     { name: 'tools', testDir: './tests/tools' },

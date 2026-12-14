@@ -28,6 +28,7 @@ export interface Plan {
 export type SuiteFiles = Record<Suite, string[]>;
 
 const PLAYWRIGHT_PROJECTS: Partial<Record<Suite, string[]>> = {
+  // Firefox and WebKit are nightly-only projects (ALL_BROWSERS=true); qa keeps to Chromium.
   ui: ['ui', 'ui-signed-in', 'mobile-web'],
   api: ['api'],
   tools: ['tools'],

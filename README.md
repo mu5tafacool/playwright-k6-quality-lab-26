@@ -45,7 +45,10 @@ shop, on an Android emulator. Nothing in this repo touches a real production sys
 - **AI-assisted, human-approved changes**: Claude can open pull requests from issues; a code
   owner must approve every one before it merges
 - **CI on every pull request**: commit message check, typecheck, ESLint, Prettier, the full
-  suite, HTML report as an artifact. `main` is protected and only accepts green pull requests
+  suite, HTML report as an artifact. `main` is protected and only accepts green pull requests.
+  The slower suites (pytest, Android, k6) run only when a pull request touches their files
+- **Nightly run on `main`**: every suite, plus Firefox and WebKit, against the newest
+  QuickPizza release; a red night opens one issue that closes itself when the run is green again
 
 ## Architecture
 
@@ -226,6 +229,15 @@ job page.
   page-object methods appear as named steps in reports through the `@step` decorator.
 - **CI runs in the official Playwright container.** Its version is read from the lockfile, so
   the browser in CI always matches the project. No slow `playwright install --with-deps`.
+- **The app under test is pinned.** `docker-compose.yml` names QuickPizza by version and
+  digest, and CI reads its image from that line, so a new upstream release cannot turn an
+  unchanged pull request red. Dependabot proposes the next version as a PR; the nightly tries
+  `:latest` first, so a breaking release shows up before that PR does.
+- **Each pull request runs what it can break.** A `setup` job reads the changed files
+  ([paths-filter](https://github.com/dorny/paths-filter)): the `test` job (lint and the
+  Playwright suite) always runs and is the required check; pytest, Android and k6 run when
+  their folders, `tags.json`, `docker-compose.yml` or the workflow change. A filter on the job,
+  not on the workflow, matters: a required check that never starts would block the merge.
 - **Dependencies stay current through tested PRs.** Dependabot opens weekly update PRs; a new
   Playwright (and Chrome) only lands after the full suite passed on it and a code owner approved.
 
