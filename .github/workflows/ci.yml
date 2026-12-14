@@ -4,10 +4,22 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Nightly on main: every job, Firefox and WebKit too, against the newest QuickPizza image.
+  # It runs even when main did not change: the app or a browser can change under us (drift).
+  # To run it only after main changed, add a step to `setup` that compares github.sha with the
+  # last nightly's head_sha (gh run list --event schedule) and sets nightly=false when they match.
+  schedule:
+    - cron: '0 3 * * *' # 03:00 UTC, 06:00 in Istanbul
   workflow_dispatch:
+    inputs:
+      nightly:
+        description: 'Run as the nightly: every job, Firefox and WebKit, newest QuickPizza'
+        type: boolean
+        default: false
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # The event is part of the key, so a nightly and a push to main never cancel each other.
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -32,39 +44,82 @@ jobs:
           --to ${{ github.event.pull_request.head.sha }}
           --verbose
 
-  playwright-version:
-    # Reads the Playwright version from the lockfile, so the test container below always matches
-    # it. Updating Playwright (e.g. a Dependabot PR) updates the container and its Chrome too.
+  setup:
+    # Decides what this run needs, so every job reads one answer:
+    # - Playwright version from the lockfile (the test container must match it)
+    # - QuickPizza image: the pinned one from docker-compose.yml, or :latest for the nightly
+    # - which suites to run: a pull request runs only the suites its files can affect
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
-      version: ${{ steps.read.outputs.version }}
+      playwright: ${{ steps.read.outputs.playwright }}
+      app-image: ${{ steps.read.outputs.app-image }}
+      nightly: ${{ steps.read.outputs.nightly }}
+      python: ${{ github.event_name != 'pull_request' || steps.filter.outputs.python == 'true' }}
+      mobile: ${{ github.event_name != 'pull_request' || steps.filter.outputs.mobile == 'true' }}
+      perf: ${{ github.event_name != 'pull_request' || steps.filter.outputs.perf == 'true' }}
     steps:
       - uses: actions/checkout@v7
         with:
-          sparse-checkout: package-lock.json
+          sparse-checkout: |
+            package-lock.json
+            docker-compose.yml
           sparse-checkout-cone-mode: false
+
       - id: read
-        run: >
-          echo "version=$(node -p
-          "require('./package-lock.json').packages['node_modules/@playwright/test'].version")"
-          >> "$GITHUB_OUTPUT"
+        env:
+          NIGHTLY: ${{ github.event_name == 'schedule' || inputs.nightly == true }}
+        run: |
+          echo "playwright=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")" >> "$GITHUB_OUTPUT"
+          pinned=$(sed -n 's/^ *image: *//p' docker-compose.yml | head -n 1)
+          image=$([ "$NIGHTLY" = true ] && echo "${pinned%%:*}:latest" || echo "$pinned")
+          echo "app-image=$image" >> "$GITHUB_OUTPUT"
+          echo "nightly=$NIGHTLY" >> "$GITHUB_OUTPUT"
+          echo "QuickPizza image: $image (nightly: $NIGHTLY)"
+
+      # The `test` job always runs: it is the required check and lints every file in the repo.
+      # The slower suites run only when their own files, or files they all share, changed.
+      - id: filter
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            shared: &shared
+              - .github/workflows/ci.yml
+              - tags.json
+              - docker-compose.yml
+            python:
+              - *shared
+              - 'api-python/**'
+            mobile:
+              - *shared
+              - 'mobile/**'
+              - package-lock.json
+              - .nvmrc
+            perf:
+              - *shared
+              - 'perf/**'
 
   test:
-    needs: playwright-version
+    needs: setup
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Official Playwright image: browsers and system packages are already installed, so no
     # slow `playwright install --with-deps` step that depends on Ubuntu package mirrors.
     container:
-      image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
+      image: mcr.microsoft.com/playwright:v${{ needs.setup.outputs.playwright }}-noble
       options: --ipc=host
     services:
       quickpizza:
-        image: ghcr.io/grafana/quickpizza-local:latest
+        image: ${{ needs.setup.outputs.app-image }}
     env:
       # Inside the container the app is reached by its service name, not localhost.
       BASE_URL: http://quickpizza:3333
+      # The nightly adds Firefox and WebKit projects (playwright.config.ts).
+      ALL_BROWSERS: ${{ needs.setup.outputs.nightly }}
     steps:
       - uses: actions/checkout@v7
 
@@ -104,6 +159,8 @@ jobs:
 
   api-python:
     # The same API tested in Python: pytest + pydantic contract checks, ruff and mypy.
+    needs: setup
+    if: needs.setup.outputs.python == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -111,7 +168,7 @@ jobs:
         working-directory: api-python
     services:
       quickpizza:
-        image: ghcr.io/grafana/quickpizza-local:latest
+        image: ${{ needs.setup.outputs.app-image }}
         ports:
           - 3333:3333
     steps:
@@ -155,6 +212,8 @@ jobs:
   mobile:
     # Native Android app tests (Appium + WebdriverIO) on an emulator. Linux runners support
     # hardware acceleration (KVM), so the emulator is fast enough without a macOS runner.
+    needs: setup
+    if: needs.setup.outputs.mobile == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -234,11 +293,13 @@ jobs:
 
   perf-smoke:
     # Only the smoke script runs in CI; load and stress are run on demand, locally.
+    needs: setup
+    if: needs.setup.outputs.perf == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
       quickpizza:
-        image: ghcr.io/grafana/quickpizza-local:latest
+        image: ${{ needs.setup.outputs.app-image }}
         ports:
           - 3333:3333
     steps:
@@ -263,3 +324,34 @@ jobs:
           name: k6-smoke-results
           path: perf/results/
           retention-days: 14
+
+  nightly-report:
+    # One open issue while the nightly fails: created on the first red night, its text updated on
+    # later red nights (an edit sends no notification), closed with a comment when green again.
+    needs: [setup, test, api-python, mobile, perf-smoke]
+    if: ${{ !cancelled() && github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      FAILED: ${{ contains(needs.*.result, 'failure') }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      APP_IMAGE: ${{ needs.setup.outputs.app-image }}
+    steps:
+      - run: |
+          issue=$(gh issue list --label nightly-failure --state open --json number --jq '.[0].number // empty')
+          body=$(printf 'The nightly run fails.\n\n- Last failing run: %s\n- QuickPizza image: `%s`\n- Date: %s\n\nOpen the run, fix the cause, and this issue closes itself on the next green night.' \
+            "$RUN_URL" "$APP_IMAGE" "$(date -u +%F)")
+          if [ "$FAILED" = true ]; then
+            if [ -n "$issue" ]; then
+              gh issue edit "$issue" --body "$body"
+            else
+              gh label create nightly-failure --color B60205 --description 'The nightly CI run is red' --force
+              gh issue create --title 'Nightly CI run is failing' --label nightly-failure --body "$body"
+            fi
+          elif [ -n "$issue" ]; then
+            gh issue close "$issue" --comment "Green again: $RUN_URL"
+          fi

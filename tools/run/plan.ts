@@ -28,7 +28,13 @@ export interface Plan {
 export type SuiteFiles = Record<Suite, string[]>;
 
 const PLAYWRIGHT_PROJECTS: Partial<Record<Suite, string[]>> = {
-  ui: ['ui', 'ui-signed-in', 'mobile-web'],
+  ui: [
+    'ui',
+    'ui-signed-in',
+    'mobile-web',
+    // Defined in playwright.config.ts only when ALL_BROWSERS=true (the nightly).
+    ...(process.env.ALL_BROWSERS === 'true' ? ['firefox', 'webkit'] : []),
+  ],
   api: ['api'],
   tools: ['tools'],
 };

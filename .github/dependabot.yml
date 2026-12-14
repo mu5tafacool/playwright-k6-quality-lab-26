@@ -43,6 +43,16 @@ updates:
       prefix: build
       include: scope
 
+  # The app under test (docker-compose.yml): a new QuickPizza release arrives as a PR whose CI
+  # runs every suite against it before it becomes the version everyone tests.
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: build
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

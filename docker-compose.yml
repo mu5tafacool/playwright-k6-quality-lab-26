@@ -1,7 +1,9 @@
 # Local system under test. QuickPizza is Grafana's open-source demo app (AGPL-3.0).
 services:
   quickpizza:
-    image: ghcr.io/grafana/quickpizza-local:latest
+    # Pinned by version and digest, so a new upstream release never changes a run by surprise.
+    # Dependabot proposes updates; CI reads this line, and the nightly also tries :latest.
+    image: ghcr.io/grafana/quickpizza-local:0.15.32@sha256:43c33138705e78ec26a0f057e0e6144663ddb7a82a66bb7a0083245965a70244
     container_name: quickpizza
     ports:
       - '127.0.0.1:3333:3333'

@@ -155,7 +155,8 @@ not only against the tests:
 
 ## CI
 
-The `mobile` job runs on every pull request: Ubuntu with KVM, an Android 14 (API 34) emulator
+The `mobile` job runs on pull requests that change `mobile/`, `tags.json`, the lockfile or the
+workflow, on every push to `main` and every night: Ubuntu with KVM, an Android 14 (API 34) emulator
 from [android-emulator-runner](https://github.com/ReactiveCircus/android-emulator-runner),
 animations off. The emulator snapshot and the app file are cached, so only the first run is slow.
 The run summary is added to the job page. Logs, plus the screenshot and UI tree of every failed
