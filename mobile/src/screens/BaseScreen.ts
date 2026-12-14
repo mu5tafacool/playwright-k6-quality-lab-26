@@ -33,7 +33,12 @@ export abstract class BaseScreen {
     await field.setValue(value);
   }
 
-  /** True when the element is on the screen, after scrolling to it if needed. */
+  /**
+   * True when the element is on the screen, after scrolling to it if needed.
+   * Fast when the answer is true. A false answer costs a full scroll both ways (up to 12 swipes),
+   * because a native app cannot prove an element is absent without looking everywhere. To check
+   * that something is gone, assert on what is shown instead (the Log In item, an error message).
+   */
   protected async isPresent(locator: string): Promise<boolean> {
     try {
       await this.inView(locator);

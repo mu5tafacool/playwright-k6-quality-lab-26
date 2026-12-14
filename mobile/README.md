@@ -62,7 +62,11 @@ Select tests with the repo's `qa` command (see the root README, "Running tests")
 - Tags sit at the end of each title (`Cart @cart`, `adds a product ... @smoke`), built with
   `tagged()` from `src/tags.ts` and the shared `tags.json`; `--tag` becomes `--mochaOpts.grep`.
 - With more than one device, choose one: `ANDROID_SERIAL=emulator-5554 npm run test:mobile`.
+- Tags are written with `tagged()` and `tag.x` only; lint rejects a raw `'@smoke'` string.
 - Appium and WebdriverIO logs go to `mobile/reports/logs/`.
+- A failed test saves a screenshot (`.png`) and the UI tree the locators ran against (`.xml`)
+  to `mobile/reports/failures/`. Open the XML to see which ids and texts were on screen.
+- Every run ends with `mobile/reports/summary.md`: one row per test, ⚠️ for a known app bug.
 - If no device is running, the run stops at once with a message instead of a long timeout.
 
 ## Architecture
@@ -154,7 +158,8 @@ not only against the tests:
 The `mobile` job runs on every pull request: Ubuntu with KVM, an Android 14 (API 34) emulator
 from [android-emulator-runner](https://github.com/ReactiveCircus/android-emulator-runner),
 animations off. The emulator snapshot and the app file are cached, so only the first run is slow.
-Appium and WebdriverIO logs are uploaded as the `mobile-reports` artifact.
+The run summary is added to the job page. Logs, plus the screenshot and UI tree of every failed
+test, are uploaded as the `mobile-reports` artifact.
 
 ## Updating
 

@@ -3,6 +3,8 @@
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { reportHooks } from './report.ts';
+
 const mobileRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const reportsDir = join(mobileRoot, 'reports');
 
@@ -39,4 +41,7 @@ export const sharedConfig: WebdriverIO.Config = {
   framework: 'mocha',
   mochaOpts: { ui: 'bdd', timeout: 120_000 },
   reporters: ['spec'],
+
+  // A failed test saves a screenshot and the UI tree; the run ends with reports/summary.md.
+  ...reportHooks(reportsDir),
 };

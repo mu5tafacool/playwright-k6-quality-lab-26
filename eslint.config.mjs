@@ -132,6 +132,12 @@ export default tseslint.config(
             'CallExpression[callee.object.name=/^(it|describe)$/][callee.property.name=/^(only|skip)$/]',
           message: 'No focused or skipped tests. Mark app bugs with knownIssue() instead of skip.',
         },
+        {
+          // Typed constants catch a typo like '@smok' at compile time; a raw string never would.
+          selector:
+            'CallExpression > Literal[value=/(^|\\s)@\\w/], CallExpression > TemplateLiteral > TemplateElement[value.raw=/(^|\\s)@\\w/]',
+          message: "Write tags with tagged() and the tag constants (tag.smoke), not as '@text'.",
+        },
       ],
       '@typescript-eslint/no-restricted-imports': [
         'error',
