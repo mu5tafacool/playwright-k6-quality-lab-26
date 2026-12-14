@@ -4,6 +4,7 @@ from quickpizza_api.client import QuickPizzaClient
 from quickpizza_api.models import Dough, Ingredient
 
 
+@pytest.mark.catalog
 class TestCatalog:
     @pytest.mark.smoke
     def test_tools_are_listed(self, user_api: QuickPizzaClient) -> None:
@@ -38,5 +39,6 @@ class TestCatalog:
 
         assert all(i.vegetarian for i in ingredients)
 
+    @pytest.mark.validation
     def test_an_unknown_ingredient_type_is_rejected(self, user_api: QuickPizzaClient) -> None:
         assert user_api.list_ingredients("cheese").status == 400

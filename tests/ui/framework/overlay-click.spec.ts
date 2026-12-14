@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from '@/fixtures/baseTest';
+import { expect, tag, test } from '@/fixtures/baseTest';
 
 /**
  * Self-tests for the framework itself: prove clickThroughKnownOverlay is narrow.
@@ -27,7 +27,7 @@ async function coverButton(page: Page, className: string, forwards: boolean): Pr
   );
 }
 
-test.describe('Framework: clicking through a known overlay', () => {
+test.describe('Framework: clicking through a known overlay', { tag: [tag.framework] }, () => {
   test('a known touch layer is clicked through', async ({ page, homePage }) => {
     await homePage.goto();
     await coverButton(page, 'touch-layer', true);

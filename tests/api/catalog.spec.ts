@@ -1,8 +1,8 @@
 import type { IngredientType } from '@/api/types';
-import { expect, test } from '@/fixtures/baseTest';
+import { expect, tag, test } from '@/fixtures/baseTest';
 
-test.describe('Catalog', () => {
-  test('the seeded tools are listed', async ({ userApi }) => {
+test.describe('Catalog', { tag: [tag.catalog] }, () => {
+  test('the seeded tools are listed', { tag: [tag.smoke] }, async ({ userApi }) => {
     const { status, body } = await userApi.listTools();
 
     expect(status).toBe(200);
@@ -46,7 +46,7 @@ test.describe('Catalog', () => {
     }
   });
 
-  test('an unknown ingredient type is rejected', async ({ userApi }) => {
+  test('an unknown ingredient type is rejected', { tag: [tag.validation] }, async ({ userApi }) => {
     const { status } = await userApi.listIngredients('cheese');
 
     expect(status).toBe(400);

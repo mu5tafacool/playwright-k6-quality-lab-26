@@ -49,8 +49,19 @@ npm run test:mobile       # downloads the app if needed, starts Appium, runs all
 | `npm run test:mobile`         | Runs the Android suite                                        |
 | `npm run typecheck -w mobile` | Type check of the mobile workspace                            |
 
+Select tests with the repo's `qa` command (see the root README, "Running tests"):
+
+| Goal                               | Command                                                     |
+| ---------------------------------- | ----------------------------------------------------------- |
+| One spec, by part of its name      | `npm run qa -- mobile --file cart`                          |
+| Smoke tests only                   | `npm run qa -- mobile --tag smoke`                          |
+| One scenario, without the app bugs | `npm run qa -- mobile --tag payment --skip-tag known_issue` |
+| Tests whose name contains a text   | `npm run qa -- mobile --grep "locked-out"`                  |
+| Flaky check                        | `npm run qa -- mobile --file login --repeat 5`              |
+
+- Tags sit at the end of each title (`Cart @cart`, `adds a product ... @smoke`), built with
+  `tagged()` from `src/tags.ts` and the shared `tags.json`; `--tag` becomes `--mochaOpts.grep`.
 - With more than one device, choose one: `ANDROID_SERIAL=emulator-5554 npm run test:mobile`.
-- One spec only: `npm run test:android -w mobile -- --spec tests/cart.e2e.ts`.
 - Appium and WebdriverIO logs go to `mobile/reports/logs/`.
 - If no device is running, the run stops at once with a message instead of a long timeout.
 
@@ -101,7 +112,7 @@ How to find a locator:
 
 ### Web vs native
 
-The Playwright `mobile` project tests a **website** in a phone-sized browser; its page objects
+The Playwright `mobile-web` project tests a **website** in a phone-sized browser; its page objects
 use DOM locators. This suite tests a **native app**; its screens use accessibility ids and
 resource ids. Both share the same rules (layers, locator priority, lint), not the same locators.
 A shared contract with developers (test ids on the web, accessibility ids in the app) keeps both
@@ -117,11 +128,15 @@ App bugs found by the suite stay as tests, marked with `knownIssue()`. It is the
 - once the app is fixed the test fails with "Known issue no longer reproduces", so the marker is
   removed and the test becomes a normal check.
 
-| Test                                           | Bug in the demo app                            |
-| ---------------------------------------------- | ---------------------------------------------- |
-| `rejects a wrong password`                     | Any password signs in an existing user         |
-| `names the field in the missing country error` | The message stops at "Please provide your"     |
-| `masks the card number on the review screen`   | The full card number is shown before the order |
+Every `knownIssue()` names its GitHub issue and gets the `@known_issue` tag, so
+`--skip-tag known_issue` leaves them out. The issues were checked against the app's source code,
+not only against the tests:
+
+| Test                                           | What the app does                      | Kind                                                                    | Issue                                                                        |
+| ---------------------------------------------- | -------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `names the field in the missing country error` | Message stops at "Please provide your" | Bug: the text is cut off in the app's layout file                       | [#27](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/27) |
+| `rejects a wrong password`                     | Any password signs in an existing user | Demo limitation: the app never checks passwords; critical in a real app | [#28](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/28) |
+| `masks the card number on the review screen`   | The full card number is shown          | Security gap: PCI DSS allows at most the last 4 digits                  | [#29](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/29) |
 
 ## Rules enforced by lint
 

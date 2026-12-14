@@ -3,9 +3,10 @@ import { expect } from '@wdio/globals';
 import { backpack } from '@mobile/data/products.ts';
 import { catalogScreen } from '@mobile/screens/CatalogScreen.ts';
 import { productScreen } from '@mobile/screens/ProductScreen.ts';
+import { tag, tagged } from '@mobile/tags.ts';
 
-describe('Catalog', () => {
-  it('opens on the product catalog with products listed', async () => {
+describe(tagged('Catalog', tag.catalog), () => {
+  it(tagged('opens on the product catalog with products listed', tag.smoke), async () => {
     await catalogScreen.waitUntilShown();
 
     expect(await catalogScreen.visibleProductNames()).toContain(backpack.name);

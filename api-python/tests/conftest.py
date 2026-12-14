@@ -1,6 +1,8 @@
 """Shared fixtures. Each test that writes data gets its own user, so tests run in parallel."""
 
+import json
 from collections.abc import Callable, Iterator
+from pathlib import Path
 
 import httpx
 import pytest
@@ -8,6 +10,15 @@ import pytest
 from quickpizza_api.client import BASE_URL, QuickPizzaClient
 from quickpizza_api.data import Credentials, build_user
 from quickpizza_api.models import Recommendation, Token
+
+TAGS_FILE = Path(__file__).resolve().parents[2] / "tags.json"
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    """Register each tag in tags.json as a marker: `-m security` works like `--grep @security`."""
+    tags: dict[str, dict[str, str]] = json.loads(TAGS_FILE.read_text())["tags"]
+    for name, info in tags.items():
+        config.addinivalue_line("markers", f"{name}: {info['description']}")
 
 
 @pytest.fixture(scope="session")

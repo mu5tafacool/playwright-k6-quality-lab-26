@@ -5,6 +5,7 @@ from quickpizza_api.data import build_unknown_token
 from quickpizza_api.models import ErrorBody, Rating, RatingList
 
 
+@pytest.mark.ratings
 class TestRatings:
     @pytest.mark.smoke
     def test_full_lifecycle_create_read_update_delete(
@@ -25,6 +26,7 @@ class TestRatings:
         assert user_api.delete_rating(rating.id).status == 204
         assert user_api.get_rating(rating.id).status == 404
 
+    @pytest.mark.validation
     @pytest.mark.parametrize("stars", [0, 6, -1])
     def test_stars_outside_one_to_five_are_rejected(
         self, user_api: QuickPizzaClient, pizza_id: int, stars: int
@@ -34,11 +36,13 @@ class TestRatings:
         assert response.status == 400
         assert "between 1 and 5" in response.parse(ErrorBody).error
 
+    @pytest.mark.validation
     def test_rating_a_pizza_that_does_not_exist_is_rejected(
         self, user_api: QuickPizzaClient
     ) -> None:
         assert user_api.rate(999_999_999, 3).status == 400
 
+    @pytest.mark.security
     def test_one_user_cannot_read_change_or_delete_another_users_rating(
         self, user_api: QuickPizzaClient, other_user_api: QuickPizzaClient, pizza_id: int
     ) -> None:
@@ -52,6 +56,7 @@ class TestRatings:
         # And the owner's rating is untouched.
         assert user_api.get_rating(owner_rating.id).parse(Rating) == owner_rating
 
+    @pytest.mark.security
     def test_the_shared_default_user_cannot_delete_ratings(
         self, anonymous_api: QuickPizzaClient
     ) -> None:

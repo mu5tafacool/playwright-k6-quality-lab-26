@@ -55,13 +55,33 @@ Test shape:
 - Use `test.step` for phases in long tests and `expect.soft` for independent checks of one result.
 - Follow `.claude/skills/add-test/SKILL.md` when adding a test.
 
+## Tags
+
+Every test is tagged from `tags.json`, the one list that Playwright, pytest and WebdriverIO read.
+Pick tags by reading what the test checks, not by its file name:
+
+- One **area** tag per describe/class (`auth`, `catalog`, `recommendation`, `ratings`, `admin`,
+  `cart`, `checkout`), plus a **scenario** tag when it narrows the flow (`registration`,
+  `login`, `tokens`, `shipping`, `payment`).
+- `smoke` only for the main happy path of an area: about one or two tests per area and suite.
+- `security` when the test checks access, sessions, passwords or sensitive data on screen;
+  `validation` when it checks that wrong or missing input is refused.
+- Never write `known_issue` by hand; the known-issue helpers add it. `framework` is for tests of
+  the test tools.
+- Same behaviour, same tags in every suite (the TS and Python API tests mirror each other).
+- Syntax: Playwright `{ tag: [tag.smoke] }` (always an array), pytest `@pytest.mark.smoke`,
+  mobile `tagged('title', tag.smoke)`. A new tag goes into `tags.json` first, with a group and a
+  description, in the same pull request that uses it.
+- Run tests with `npm run qa -- <suites> [options]` (`--help` lists them); it prints the real
+  runner command.
+
 ## Test code
 
 - No `waitForTimeout`, no `networkidle`, no blanket `force: true`. Use web-first assertions,
   `clickUntil` for hydration and `clickThroughKnownOverlay` only for a named overlay.
 - Every test that writes data creates its own user (`buildUser`), so tests stay parallel-safe.
-- New app bugs found by tests: `test.fail()` with a `known issue` annotation plus a GitHub
-  issue from the "Bug in the app under test" template.
+- New app bugs found by tests: open a GitHub issue from the "Bug in the app under test"
+  template, then `test.fail(title, knownIssue(<issue>, '<what is wrong>', ...tags), body)`.
 
 ## Python API suite (`api-python/`)
 
@@ -72,6 +92,8 @@ Test shape:
 - Every test that writes data gets its own user (`new_user`, `user_api`, `other_user_api`).
 - App bugs: `@pytest.mark.xfail(strict=True)` plus `@pytest.mark.known_issue(...)` and a GitHub
   issue. Never a plain `skip`.
+- Markers come from `tags.json` (registered in `tests/conftest.py`); `--strict-markers` rejects
+  any other name.
 - Before a commit: `npm run lint:py` (ruff, ruff format, mypy strict) and `npm run test:py`.
 
 ## Mobile suite (`mobile/`)
@@ -88,7 +110,8 @@ Test shape:
   each other.
 - A screen's `trait` must be an element at the top of the screen. Use `BaseScreen` helpers
   (`tap`, `fill`, `textOf`, `isPresent`); they scroll to the element on small screens.
-- App bugs: `knownIssue(title, issue, body)` from `@mobile/known-issue.ts`. Never `.skip`.
+- App bugs: `knownIssue(title, { issue, bug, tags }, body)` from `@mobile/known-issue.ts`, with
+  the GitHub issue number. Never `.skip`.
 - The app version and its SHA-256 are pinned in `mobile/app.config.json`; update both together.
 - Only test the Sauce Labs demo app on an emulator or a test device.
 - Before a commit: `npm run typecheck -w mobile`, and `npm run test:mobile` with an emulator

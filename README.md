@@ -27,8 +27,14 @@ shop, on an Android emulator. Nothing in this repo touches a real production sys
 - **Negative and security-minded API checks**: cross-user access, token handling, no user
   enumeration on login
 - **Known app bugs documented as tests** (`test.fail()`, `xfail`, `knownIssue()`): they fail
-  loudly once the bug is fixed; the QuickPizza one is tracked in
-  [issue #3](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/3)
+  loudly once the bug is fixed, and each one links its GitHub issue
+  ([#3](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/3),
+  [#27](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/27),
+  [#28](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/28),
+  [#29](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/29))
+- **One command and one tag list for every suite**: `npm run qa -- api py --tag security` runs
+  the same selection in Playwright, pytest and WebdriverIO; tags come from one file
+  ([tags.json](tags.json)) and a typo fails before anything runs
 - **Custom step timeline reporter**: slowest steps, flaky tests and a per-step timeline for
   every failure, written to the GitHub Actions job summary
 - **Failure triage**: every CI run sorts failures into environment, flaky, test data, test
@@ -85,32 +91,75 @@ Requirements: Node.js 26 (see `.nvmrc`; with nvm run `nvm use`), Docker. For the
 npm ci
 npx playwright install chromium
 npm run app:up        # starts QuickPizza on http://localhost:3333
-npx playwright test   # all projects
-npm run report        # opens the HTML report
+npm run test:smoke    # smoke tests of every suite (mobile only when an emulator runs)
+npm run qa            # everything
+npm run report        # opens the Playwright HTML report
 ```
 
 Copy `.env.example` to `.env` only if you need to change the defaults.
 
-### Useful commands
+## Running tests
 
-| Command                                      | What it does                                      |
-| -------------------------------------------- | ------------------------------------------------- |
-| `npm run test:api`                           | API tests only                                    |
-| `npm run test:ui`                            | Desktop UI tests                                  |
-| `npx playwright test --project=mobile`       | Guest journeys on a Pixel 7 viewport              |
-| `npx playwright test --headed --workers=1`   | Watch the browser                                 |
-| `npx playwright test --ui`                   | Playwright UI mode                                |
-| `npx playwright test --repeat-each=10`       | Flakiness check                                   |
-| `npm run triage`                             | Explain the last run's failures                   |
-| `npm run test:py`                            | Python API suite (pytest, parallel)               |
-| `npm run mobile:emulator`                    | Starts the first Android virtual device           |
-| `npm run mobile:devices`                     | Lists running devices and emulators               |
-| `npm run mobile:fetch-app`                   | Downloads the pinned demo app (SHA-256 checked)   |
-| `npm run test:mobile`                        | Appium Android suite (emulator must be running)   |
-| `npm run lint`                               | Architecture and test-quality rules               |
-| `npm run lint:fix`                           | Fix lint problems that can be fixed automatically |
-| `DEBUG=qa npx playwright test --project=api` | API debug logs (secrets redacted)                 |
-| `TEST_ENV=local\|ci\|remote`                 | Timeout profile                                   |
+One command shape for every suite. It prints the real runner command before it runs, so you also
+learn the Playwright, pytest and WebdriverIO commands underneath.
+
+```bash
+npm run qa -- <suites> [options]      # suites: all (default), ui, api, tools, py, mobile, perf
+npm run qa -- --help                  # every option with examples
+```
+
+| Goal                                | Command                                                  |
+| ----------------------------------- | -------------------------------------------------------- |
+| Smoke tests of every suite          | `npm run test:smoke`                                     |
+| Security tests of both API suites   | `npm run qa -- api py --tag security`                    |
+| One feature everywhere              | `npm run qa -- all --tag login`                          |
+| AND / OR of tags                    | `npm run qa -- api --tag auth --tag security,validation` |
+| Leave out known app bugs            | `npm run qa -- mobile --skip-tag known_issue`            |
+| One file, by part of its name       | `npm run qa -- mobile --file cart`                       |
+| Tests whose name contains a text    | `npm run qa -- py --grep vegetarian`                     |
+| Flaky check                         | `npm run qa -- ui --grep "Love it" --repeat 10`          |
+| Watch the browser / step through    | `npm run qa -- ui --file home --headed` (or `--debug`)   |
+| Playwright UI mode                  | `npm run qa -- ui --ui-mode`                             |
+| Only tests affected by your changes | `npm run test:changed`                                   |
+| See what would run, without running | `npm run qa -- api --tag smoke --list` (or `--dry`)      |
+| k6 load test                        | `npm run qa -- perf --profile load`                      |
+
+Suites named on the command line must run: a missing emulator or a wrong file name is an error
+with a hint. Suites that come from `all` are skipped with the reason instead, and the run ends
+with a summary of every suite.
+
+### Tags
+
+Every test carries tags from [tags.json](tags.json), the one list all three runners read.
+Playwright and Mocha match them in the title (`--grep @smoke`), pytest as markers (`-m smoke`).
+Tags were chosen by what each test checks:
+
+| Group    | Tags                                                                        |
+| -------- | --------------------------------------------------------------------------- |
+| Level    | `smoke`: the main flow of each area, fast                                   |
+| Risk     | `security` (access, sessions, card data), `validation` (bad input refused)  |
+| Status   | `known_issue` (open app bug, added by the helper), `framework` (tool tests) |
+| Area     | `auth`, `catalog`, `recommendation`, `ratings`, `admin`, `cart`, `checkout` |
+| Scenario | `registration`, `login`, `tokens`, `shipping`, `payment`                    |
+
+A typo cannot slip through: TypeScript only accepts `tag.smoke`-style constants, ESLint checks
+tag strings against the list and pytest runs with `--strict-markers`.
+
+### Other commands
+
+| Command                                      | What it does                                    |
+| -------------------------------------------- | ----------------------------------------------- |
+| `npm run triage`                             | Explain the last run's failures                 |
+| `npm run mobile:emulator`                    | Starts the first Android virtual device         |
+| `npm run mobile:devices`                     | Lists running devices and emulators             |
+| `npm run mobile:fetch-app`                   | Downloads the pinned demo app (SHA-256 checked) |
+| `npm run lint` / `npm run lint:fix`          | Architecture and test-quality rules             |
+| `npm run lint:py`                            | ruff and strict mypy for the Python suite       |
+| `DEBUG=qa npx playwright test --project=api` | API debug logs (secrets redacted)               |
+| `TEST_ENV=local\|ci\|remote`                 | Timeout profile                                 |
+
+The short scripts still work: `npm test`, `test:ui`, `test:api`, `test:py`, `test:mobile`,
+`perf:smoke`, `perf:load`, `perf:stress`.
 
 ## Test projects
 
@@ -119,9 +168,9 @@ Copy `.env.example` to `.env` only if you need to change the defaults.
 | `setup`        | `tests/setup`        | Logs in through the UI and saves user/admin state  |
 | `ui`           | `tests/ui`           | Guest and per-test signed-in users, Desktop Chrome |
 | `ui-signed-in` | `tests/ui/signed-in` | Starts from a saved admin session                  |
-| `mobile`       | `tests/ui/guest`     | Same guest journeys on Pixel 7                     |
+| `mobile-web`   | `tests/ui/guest`     | Same guest journeys on Pixel 7                     |
 | `api`          | `tests/api`          | HTTP only, no browser                              |
-| `tools`        | `tests/tools`        | Unit tests for the failure triage                  |
+| `tools`        | `tests/tools`        | Unit tests for the triage and `qa` command tools   |
 
 ## Project structure
 
@@ -141,7 +190,9 @@ tests/
 api-python/     pytest API suite (client, pydantic models, fixtures)
 mobile/         Appium + WebdriverIO Android suite (own npm workspace)
 tools/
+  run/          npm run qa: one command and option set for every runner
   triage/       failure triage (rules + optional Claude second opinion)
+tags.json       the test tags every suite uses
 .github/        CI workflow, PR and issue templates, CODEOWNERS
 .claude/skills/ step-by-step workflow for adding a test (used by AI assistants)
 CLAUDE.md       project rules for AI assistants
@@ -190,7 +241,8 @@ choice of language is a detail, not a rewrite:
 | Fresh user per test   | `newUser` / `userApi` fixtures    | `new_user` / `user_api` fixtures         |
 | Response shape        | TypeScript types, custom matchers | pydantic models (strict contract checks) |
 | Data-driven cases     | `for` loop over a table           | `@pytest.mark.parametrize`               |
-| Known app bug         | `test.fail()` + annotation        | `xfail(strict=True)` + `known_issue`     |
+| Known app bug         | `test.fail(title, knownIssue())`  | `xfail(strict=True)` + `known_issue`     |
+| Tags                  | `{ tag: [tag.smoke] }`            | `@pytest.mark.smoke`                     |
 | Parallel runs         | Playwright workers                | `pytest-xdist` (`-n auto`)               |
 | Static checks         | `tsc`, ESLint, Prettier           | mypy (strict), ruff                      |
 
@@ -198,7 +250,7 @@ choice of language is a detail, not a rewrite:
 
 The repo has two kinds of mobile tests, on purpose:
 
-| Question       | Playwright `mobile` project              | Appium suite (`mobile/`)              |
+| Question       | Playwright `mobile-web` project          | Appium suite (`mobile/`)              |
 | -------------- | ---------------------------------------- | ------------------------------------- |
 | What is tested | The QuickPizza website on a phone screen | A native Android app                  |
 | Runs on        | Chromium emulating a Pixel 7             | Android emulator (UiAutomator2)       |
@@ -245,19 +297,20 @@ npm run triage -- --input tools/triage/examples/sample-results.json
 
 Rules are checked by tools, so they hold no matter who (or which AI assistant) writes the code.
 
-| Rule                                                         | Enforced by                         |
-| ------------------------------------------------------------ | ----------------------------------- |
-| Specs never query the page; locators live in page objects    | ESLint (`no-restricted-syntax`)     |
-| Specs import `test`/`expect` from `@/fixtures/baseTest` only | ESLint (`no-restricted-imports`)    |
-| No hard waits, `networkidle`, `force: true`, `test.only`     | ESLint (`eslint-plugin-playwright`) |
-| No `if` inside tests; every test asserts something           | ESLint (`eslint-plugin-playwright`) |
-| Framework code (`src/`) never imports from `tests/`          | ESLint (`no-restricted-imports`)    |
-| Conventional Commits, header at most 72 characters           | commitlint, in a git hook and in CI |
-| Types, formatting and lint pass before every commit          | husky pre-commit hook               |
-| Python code is typed and linted (when `api-python/` changes) | husky pre-commit hook (ruff, mypy)  |
-| Mobile specs never call `$`/`$$` or the driver; no `.skip`   | ESLint (`no-restricted-syntax`)     |
-| Mobile types are checked (when `mobile/` changes)            | husky pre-commit hook               |
-| Nothing reaches `main` without a green pull request          | GitHub ruleset and required checks  |
+| Rule                                                         | Enforced by                            |
+| ------------------------------------------------------------ | -------------------------------------- |
+| Specs never query the page; locators live in page objects    | ESLint (`no-restricted-syntax`)        |
+| Specs import `test`/`expect` from `@/fixtures/baseTest` only | ESLint (`no-restricted-imports`)       |
+| No hard waits, `networkidle`, `force: true`, `test.only`     | ESLint (`eslint-plugin-playwright`)    |
+| No `if` inside tests; every test asserts something           | ESLint (`eslint-plugin-playwright`)    |
+| Framework code (`src/`) never imports from `tests/`          | ESLint (`no-restricted-imports`)       |
+| Conventional Commits, header at most 72 characters           | commitlint, in a git hook and in CI    |
+| Types, formatting and lint pass before every commit          | husky pre-commit hook                  |
+| Python code is typed and linted (when `api-python/` changes) | husky pre-commit hook (ruff, mypy)     |
+| Mobile specs never call `$`/`$$` or the driver; no `.skip`   | ESLint (`no-restricted-syntax`)        |
+| Tags exist in `tags.json`                                    | TypeScript, ESLint, `--strict-markers` |
+| Mobile types are checked (when `mobile/` changes)            | husky pre-commit hook                  |
+| Nothing reaches `main` without a green pull request          | GitHub ruleset and required checks     |
 
 The ruleset on `main` asks for a pull request, one approval from a code owner and two green
 required checks: `test` (the Playwright suite) and `api-python` (the pytest suite). The branch

@@ -7,8 +7,11 @@ from quickpizza_api.data import Credentials, build_unknown_token, build_user
 from quickpizza_api.models import CurrentUser, ErrorBody, Token, User
 
 
+@pytest.mark.auth
+@pytest.mark.registration
 class TestRegistration:
     @pytest.mark.smoke
+    @pytest.mark.security
     def test_register_returns_the_user_without_the_password(
         self, anonymous_api: QuickPizzaClient
     ) -> None:
@@ -19,6 +22,7 @@ class TestRegistration:
         assert response.status == 201
         assert response.parse(User).username == user.username  # Strict model: no password field
 
+    @pytest.mark.validation
     def test_a_taken_username_is_rejected(
         self, anonymous_api: QuickPizzaClient, new_user: Credentials
     ) -> None:
@@ -27,13 +31,17 @@ class TestRegistration:
         assert response.status == 400
         assert "already taken" in response.parse(ErrorBody).error
 
+    @pytest.mark.validation
     def test_an_empty_username_is_rejected(self, anonymous_api: QuickPizzaClient) -> None:
         assert anonymous_api.register("", "some-password").status == 400
 
+    @pytest.mark.validation
     def test_malformed_json_is_rejected(self, anonymous_api: QuickPizzaClient) -> None:
         assert anonymous_api.send_raw("POST", "/api/users", '{"username": ').status == 400
 
 
+@pytest.mark.auth
+@pytest.mark.login
 class TestLogin:
     @pytest.mark.smoke
     def test_a_valid_login_returns_a_token_for_that_user(
@@ -46,6 +54,7 @@ class TestLogin:
 
         assert me.parse(CurrentUser).username == new_user.username
 
+    @pytest.mark.security
     def test_wrong_password_and_unknown_user_get_the_same_answer(
         self, anonymous_api: QuickPizzaClient, new_user: Credentials
     ) -> None:
@@ -58,6 +67,9 @@ class TestLogin:
         assert unknown_user == wrong_password
 
 
+@pytest.mark.auth
+@pytest.mark.tokens
+@pytest.mark.security
 class TestTokens:
     @pytest.mark.parametrize(
         "token",

@@ -29,8 +29,14 @@ uv run pytest -n auto
 | ----------------------------------------------------- | ---------------------- |
 | `uv run pytest -n auto`                               | Full suite in parallel |
 | `uv run pytest -m smoke`                              | Smoke tests only       |
+| `uv run pytest -m "security and not known_issue"`     | Tags combined          |
 | `uv run pytest -k ratings -v`                         | One area, verbose      |
+| `uv run pytest --count 10 -k vegetarian`              | Flaky check            |
 | `uv run ruff check . && uv run ruff format --check .` | Lint and format check  |
 | `uv run mypy`                                         | Type check (strict)    |
+
+Markers are the repo's shared tags: `tests/conftest.py` registers every tag in
+[`../tags.json`](../tags.json), and `--strict-markers` rejects any other name. From the repo root
+`npm run qa -- py --tag security` runs the same selection as `-m security`.
 
 `BASE_URL` points the suite at another QuickPizza instance.
