@@ -49,6 +49,38 @@ function shortError(error: unknown): string {
   return [lines[0] ?? '', ...detail].join(' · ').slice(0, 300);
 }
 
+/**
+ * Text that is safe inside a Markdown table: no column breaks, and no "@word" that GitHub would
+ * turn into a link to a user of that name (a zero-width space after "@" stops it).
+ */
+const markdown = (text: string): string =>
+  text.replace(/\|/g, '\\|').replace(/@(?=\w)/g, '@\u200b');
+
+/** GitHub link to an issue of this repo in CI, plain "#N" on a laptop. */
+function issueLink(issue: string): string {
+  const { GITHUB_SERVER_URL: server, GITHUB_REPOSITORY: repo } = process.env;
+  return server && repo ? `[#${issue}](${server}/${repo}/issues/${issue})` : `#${issue}`;
+}
+
+const TAG = /(?:^|\s)@(\w+)/g;
+const KNOWN_ISSUE = /\s*\[known issue #(\d+): ([^\]]+)\]/;
+
+/**
+ * Splits "Login @auth › rejects ... [known issue #28: bug] @known_issue @security" into a readable
+ * name ("Login › rejects ... — known issue #28: bug") and its tags as code (`@auth` ...).
+ */
+function readable(r: TestResult): { name: string; tags: string } {
+  const full = `${r.suite} › ${r.title}`;
+  const known = KNOWN_ISSUE.exec(full);
+  const name = full.replace(KNOWN_ISSUE, '').replace(TAG, '').trim();
+  return {
+    name:
+      markdown(name) +
+      (known ? ` — known issue ${issueLink(known[1]!)}: ${markdown(known[2]!)}` : ''),
+    tags: [...full.matchAll(TAG)].map((m) => `\`@${m[1]}\``).join(' '),
+  };
+}
+
 export function reportHooks(reportsDir: string) {
   const failuresDir = join(reportsDir, 'failures');
   const resultsFile = join(reportsDir, 'results.jsonl');
@@ -112,7 +144,6 @@ export function reportHooks(reportsDir: string) {
       const known = results.filter((r) => r.passed && r.title.includes('@known_issue'));
       const icon = (r: TestResult) =>
         !r.passed ? '❌' : r.title.includes('@known_issue') ? '⚠️' : '✅';
-      const cell = (text: string) => text.replace(/\|/g, '\\|');
 
       const lines = [
         `## Mobile tests (${platform})`,
@@ -120,17 +151,16 @@ export function reportHooks(reportsDir: string) {
         `${results.length - failed.length} passed, ${failed.length} failed` +
           (known.length ? ` (${known.length} of the passed confirm a known app bug ⚠️)` : ''),
         '',
-        '| | Test | Time |',
-        '| --- | --- | --- |',
-        ...results.map(
-          (r) => `| ${icon(r)} | ${cell(`${r.suite} › ${r.title}`)} | ${r.seconds} s |`,
-        ),
+        '| | Test | Tags | Time |',
+        '| --- | --- | --- | ---: |',
+        ...results.map((r) => {
+          const { name, tags } = readable(r);
+          return `| ${icon(r)} | ${name} | ${tags} | ${r.seconds}\u00a0s |`;
+        }),
       ];
       if (failed.length) {
         lines.push('', '### Failures', '');
-        for (const r of failed) {
-          lines.push(`- **${cell(`${r.suite} › ${r.title}`)}**: ${cell(r.error ?? '')}`);
-        }
+        for (const r of failed) lines.push(`- **${readable(r).name}**: ${markdown(r.error ?? '')}`);
         lines.push(
           '',
           'Screenshot (`.png`) and UI tree (`.xml`) of each failure are in `mobile/reports/failures/` ' +
