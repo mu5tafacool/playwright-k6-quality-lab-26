@@ -19,8 +19,6 @@ interface Options {
 }
 
 interface Fixtures {
-  /** Auto fixture that applies network rules to every browser test. */
-  networkGuard: void;
   homePage: HomePage;
   loginPage: LoginPage;
   adminPage: AdminPage;
@@ -38,19 +36,18 @@ export const test = base.extend<Fixtures & Options>({
   role: ['guest', { option: true }],
   blockThirdParty: [true, { option: true }],
 
-  networkGuard: [
-    async ({ context, blockThirdParty }, use) => {
-      if (blockThirdParty) {
-        const appHost = new URL(env.baseUrl).host;
-        await context.route(
-          (url) => url.host !== appHost,
-          (route) => route.abort('blockedbyclient'),
-        );
-      }
-      await use();
-    },
-    { auto: true },
-  ],
+  // Network rules live on the browser context itself, so they apply to every page a test opens
+  // and cost nothing when a test never asks for a browser (API tests use only `request`).
+  context: async ({ context, blockThirdParty }, use) => {
+    if (blockThirdParty) {
+      const appHost = new URL(env.baseUrl).host;
+      await context.route(
+        (url) => url.host !== appHost,
+        (route) => route.abort('blockedbyclient'),
+      );
+    }
+    await use(context);
+  },
 
   storageState: async ({ role }, use) => {
     await use(role === 'guest' ? undefined : authFile[role]);

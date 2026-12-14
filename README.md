@@ -169,7 +169,7 @@ The short scripts still work: `npm test`, `test:ui`, `test:api`, `test:py`, `tes
 | `ui`           | `tests/ui`           | Guest and per-test signed-in users, Desktop Chrome |
 | `ui-signed-in` | `tests/ui/signed-in` | Starts from a saved admin session                  |
 | `mobile-web`   | `tests/ui/guest`     | Same guest journeys on Pixel 7                     |
-| `api`          | `tests/api`          | HTTP only, no browser                              |
+| `api`          | `tests/api`          | HTTP only, never starts a browser (lint-enforced)  |
 | `tools`        | `tests/tools`        | Unit tests for the triage and `qa` command tools   |
 
 ## Project structure

@@ -13,6 +13,14 @@ const rawLocatorInSpec = {
     'Specs must not query the page directly. Add a locator or action to a page object or component in src/.',
 };
 
+// API specs stay HTTP-only: any of these fixtures would launch a browser for nothing.
+const browserFixtureInApiSpec = {
+  selector:
+    'ArrowFunctionExpression > ObjectPattern.params > Property[key.name=/^(page|context|browser|signedInUser|[a-z]\\w*Page)$/]',
+  message:
+    'API specs run without a browser. Use the API client fixtures (anonymousApi, userApi, newUser) instead of page, context, browser or page objects.',
+};
+
 export default tseslint.config(
   {
     ignores: ['node_modules/', 'playwright-report/', 'test-results/', 'perf/results/', '.auth/'],
@@ -77,6 +85,11 @@ export default tseslint.config(
         },
       ],
     },
+  },
+
+  {
+    files: ['tests/api/**/*.ts'],
+    rules: { 'no-restricted-syntax': ['error', rawLocatorInSpec, browserFixtureInApiSpec] },
   },
 
   // Framework self-tests exercise raw Playwright behaviour on purpose; tool unit tests need

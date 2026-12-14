@@ -91,6 +91,20 @@ function matchingFiles(files: string[], needle: string | undefined): string[] {
   return files.filter((file) => path.basename(file).toLowerCase().includes(lower));
 }
 
+/**
+ * What a Playwright run needs before it starts. Only ui tests launch a browser (API tests use
+ * the HTTP `request` fixture, lint keeps it that way); ui and api both need the app; tools
+ * needs nothing. --list only reads files, and --ui-mode opens its own window first.
+ */
+function playwrightNeeds(suites: readonly Suite[], o: RunOptions): Need[] {
+  if (o.list) return [];
+  if (o.uiMode) return ['browser'];
+  const needs: Need[] = [];
+  if (suites.includes('ui')) needs.push('browser');
+  if (suites.some((s) => s !== 'tools')) needs.push('app');
+  return needs;
+}
+
 export function buildPlan(o: RunOptions, files: SuiteFiles): Plan {
   const plan: Plan = { steps: [], skipped: [], notes: [] };
   const selected = new Map<Suite, string[]>();
@@ -149,14 +163,7 @@ export function buildPlan(o: RunOptions, files: SuiteFiles): Plan {
         ...(o.list ? ['--list'] : []),
       ],
       cwd: '.',
-      // Every ui and api test opens a browser context (the network guard fixture), so both need
-      // the browser that matches the installed Playwright version.
-      needs:
-        o.list || playwright.every((s) => s === 'tools')
-          ? []
-          : o.uiMode
-            ? ['browser']
-            : ['browser', 'app'],
+      needs: playwrightNeeds(playwright, o),
     });
   }
 
