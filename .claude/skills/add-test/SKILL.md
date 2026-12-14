@@ -31,8 +31,13 @@ Follow these steps in order. The rules behind them are in `CLAUDE.md` (Architect
 - One behaviour per test; the title states the expected behaviour.
 - Arrange through fixtures and the API, act through the page object or client, assert in the spec.
 - No `if`, no hard waits, no `force: true`, no direct `page.locator` / `page.getBy...`.
-- If the test exposes a bug in QuickPizza, mark it with `test.fail()` and a `known issue`
-  annotation, and tell the owner so they can open an issue with the app-bug template.
+- Tag it (see "Tags" in `CLAUDE.md`): read what the test checks, then give the describe one area
+  tag and the test its scenario, `smoke`, `security` or `validation` tags from `tags.json`.
+  Import `tag` from `@/fixtures/baseTest` and always pass an array: `{ tag: [tag.smoke] }`.
+  Match the tags of the same behaviour in the other API suite.
+- If the test exposes a bug in QuickPizza, tell the owner so they can open an issue with the
+  app-bug template, then declare it as
+  `test.fail('expected behaviour', knownIssue(<issue>, '<what is wrong>', ...tags), body)`.
 
 ## 4. Prove it
 
@@ -40,8 +45,9 @@ Run, and fix until each passes:
 
 ```bash
 npm run typecheck && npm run lint && npm run format:check
-npx playwright test <spec file>
-npx playwright test <spec file> --repeat-each=10
+npm run qa -- <ui|api> --file <part of the spec file name>
+npm run qa -- <ui|api> --file <part of the spec file name> --repeat 10
+npm run qa -- <ui|api> --tag <the tags you added> --list   # the new test is selected
 ```
 
 For an API test the repeat run is optional unless it depends on timing.
