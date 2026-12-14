@@ -1,15 +1,20 @@
+import { journey } from './config.js';
+
 /**
  * Writes a short markdown summary next to the normal console output.
  * CI appends the markdown file to the GitHub Actions job summary.
  */
 export function summaryFor(name) {
   return function handleSummary(data) {
-    const m = data.metrics;
+    // Journey traffic only: the users registered in setup() are not part of the result.
+    const m = new Proxy(data.metrics, {
+      get: (metrics, metric) => metrics[journey(metric)] || metrics[metric],
+    });
     const ms = (metric, stat) =>
       metric && metric.values[stat] !== undefined ? `${metric.values[stat].toFixed(0)}ms` : '-';
     const pct = (metric) => (metric ? `${(metric.values.rate * 100).toFixed(2)}%` : '-');
 
-    const failed = Object.entries(m)
+    const failed = Object.entries(data.metrics)
       .filter(([, metric]) => metric.thresholds)
       .flatMap(([metricName, metric]) =>
         Object.entries(metric.thresholds)
