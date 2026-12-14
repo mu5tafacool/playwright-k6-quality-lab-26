@@ -36,6 +36,8 @@ Each layer only uses the layers below it. ESLint enforces the parts that a tool 
 - **Components** (`src/components`) are UI parts used on more than one page.
 - **Flows** (`src/flows`) are goals that span pages or mix API and browser ("be signed in as X").
 - **API client** (`src/api`) is the only place that knows endpoints; responses are typed.
+  API specs (`tests/api`) never ask for `page`, `context`, `browser` or a page object, so the
+  `api` project runs without a browser (lint-enforced). Need a signed-in browser? It is a UI test.
 - **Test data** comes from factories in `src/data`. No fixed usernames or shared accounts.
 - Import from `src/` with the `@/` alias in tests (`@/pages/HomePage`), never with `../../src`.
 

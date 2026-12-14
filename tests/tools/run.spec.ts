@@ -136,6 +136,13 @@ test.describe('qa: commands per runner', { tag: [tag.framework] }, () => {
     expect(plan('ui --tag cart').steps[0].args).not.toContain('--pass-with-no-tests');
   });
 
+  test('only ui needs a browser; api needs just the app; tools needs nothing', () => {
+    expect(plan('ui').steps[0]!.needs).toEqual(['browser', 'app']);
+    expect(plan('api').steps[0]!.needs).toEqual(['app']);
+    expect(plan('tools').steps[0]!.needs).toEqual([]);
+    expect(plan('api tools').steps[0]!.needs).toEqual(['app']);
+  });
+
   test('--list needs neither the app nor a device', () => {
     expect(plan('ui api py --list').steps.flatMap((s) => s.needs)).toEqual(['uv']);
   });
