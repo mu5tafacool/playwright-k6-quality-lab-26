@@ -4,9 +4,10 @@ import { appHeader } from '@mobile/components/AppHeader.ts';
 import { asPrice, backpack } from '@mobile/data/products.ts';
 import { addToCart, openCart } from '@mobile/flows/shopping.ts';
 import { cartScreen } from '@mobile/screens/CartScreen.ts';
+import { tag, tagged } from '@mobile/tags.ts';
 
-describe('Cart', () => {
-  it('adds a product with its quantity and totals the price', async () => {
+describe(tagged('Cart', tag.cart), () => {
+  it(tagged('adds a product with its quantity and totals the price', tag.smoke), async () => {
     await addToCart(backpack.name, 2);
 
     expect(await appHeader.cartCount()).toBe(2);

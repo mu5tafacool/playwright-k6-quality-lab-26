@@ -13,6 +13,7 @@ import { paymentScreen } from '@mobile/screens/checkout/PaymentScreen.ts';
 import { reviewOrderScreen } from '@mobile/screens/checkout/ReviewOrderScreen.ts';
 import { shippingAddressScreen } from '@mobile/screens/checkout/ShippingAddressScreen.ts';
 import { loginScreen } from '@mobile/screens/LoginScreen.ts';
+import { tag, tagged } from '@mobile/tags.ts';
 
 /** Cart with one backpack → checkout → login: ends on the shipping address step. */
 async function startCheckout(): Promise<void> {
@@ -34,24 +35,35 @@ async function reachReview(): Promise<void> {
   await reviewOrderScreen.waitUntilShown();
 }
 
-describe('Checkout', () => {
-  it('shows an error for each of the five required address fields', async () => {
-    await startCheckout();
+describe(tagged('Checkout', tag.checkout), () => {
+  it(
+    tagged(
+      'shows an error for each of the five required address fields',
+      tag.shipping,
+      tag.validation,
+    ),
+    async () => {
+      await startCheckout();
 
-    await shippingAddressScreen.submit();
+      await shippingAddressScreen.submit();
 
-    expect(await shippingAddressScreen.requiredFieldErrors()).toEqual({
-      fullName: 'Please provide your full name.',
-      addressLine1: 'Please provide your address.',
-      city: 'Please provide your city.',
-      zip: 'Please provide your zip',
-      country: expect.stringMatching(/^Please provide your/),
-    });
-  });
+      expect(await shippingAddressScreen.requiredFieldErrors()).toEqual({
+        fullName: 'Please provide your full name.',
+        addressLine1: 'Please provide your address.',
+        city: 'Please provide your city.',
+        zip: 'Please provide your zip',
+        country: expect.stringMatching(/^Please provide your/),
+      });
+    },
+  );
 
   knownIssue(
     'names the field in the missing country error',
-    'the message stops at "Please provide your"',
+    {
+      issue: 27,
+      bug: 'the message stops at "Please provide your"',
+      tags: [tag.shipping, tag.validation],
+    },
     async () => {
       await startCheckout();
 
@@ -62,29 +74,37 @@ describe('Checkout', () => {
     },
   );
 
-  it('places an order: review matches the input, the cart is emptied', async () => {
-    await startCheckout();
-    await reachReview();
+  it(
+    tagged(
+      'places an order: review matches the input, the cart is emptied',
+      tag.smoke,
+      tag.shipping,
+      tag.payment,
+    ),
+    async () => {
+      await startCheckout();
+      await reachReview();
 
-    expect(await reviewOrderScreen.summary()).toMatchObject({
-      productName: backpack.name,
-      recipient: shippingAddress.fullName,
-      itemCount: '1 Items',
-      total: asPrice(backpack.priceValue + deliveryFee),
-    });
+      expect(await reviewOrderScreen.summary()).toMatchObject({
+        productName: backpack.name,
+        recipient: shippingAddress.fullName,
+        itemCount: '1 Items',
+        total: asPrice(backpack.priceValue + deliveryFee),
+      });
 
-    await reviewOrderScreen.placeOrder();
-    await checkoutCompleteScreen.waitUntilShown();
-    expect(await checkoutCompleteScreen.title()).toBe('Checkout Complete');
+      await reviewOrderScreen.placeOrder();
+      await checkoutCompleteScreen.waitUntilShown();
+      expect(await checkoutCompleteScreen.title()).toBe('Checkout Complete');
 
-    await checkoutCompleteScreen.continueShopping();
-    await catalogScreen.waitUntilShown();
-    expect(await appHeader.cartCount()).toBe(0);
-  });
+      await checkoutCompleteScreen.continueShopping();
+      await catalogScreen.waitUntilShown();
+      expect(await appHeader.cartCount()).toBe(0);
+    },
+  );
 
   knownIssue(
     'masks the card number on the review screen',
-    'the full card number is shown',
+    { issue: 29, bug: 'the full card number is shown', tags: [tag.payment, tag.security] },
     async () => {
       await startCheckout();
       await reachReview();

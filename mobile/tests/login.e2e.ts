@@ -7,9 +7,10 @@ import { knownIssue } from '@mobile/known-issue.ts';
 import { catalogScreen } from '@mobile/screens/CatalogScreen.ts';
 import { loginScreen } from '@mobile/screens/LoginScreen.ts';
 import { menuScreen } from '@mobile/screens/MenuScreen.ts';
+import { tag, tagged } from '@mobile/tags.ts';
 
-describe('Login', () => {
-  it('signs in a standard user and offers "Log Out" in the menu', async () => {
+describe(tagged('Login', tag.auth, tag.login), () => {
+  it(tagged('signs in a standard user and offers "Log Out" in the menu', tag.smoke), async () => {
     await logInFromMenu(users.standard);
 
     await catalogScreen.waitUntilShown();
@@ -17,12 +18,15 @@ describe('Login', () => {
     expect(await menuScreen.showsLogOut()).toBe(true);
   });
 
-  it('keeps a locked-out user on the login screen with a reason', async () => {
-    await logInFromMenu(users.lockedOut);
+  it(
+    tagged('keeps a locked-out user on the login screen with a reason', tag.security),
+    async () => {
+      await logInFromMenu(users.lockedOut);
 
-    expect(await loginScreen.passwordError()).toBe('Sorry this user has been locked out.');
-    expect(await loginScreen.isShown()).toBe(true);
-  });
+      expect(await loginScreen.passwordError()).toBe('Sorry this user has been locked out.');
+      expect(await loginScreen.isShown()).toBe(true);
+    },
+  );
 
   const missingValues = [
     {
@@ -40,16 +44,20 @@ describe('Login', () => {
   ];
 
   for (const { field, credentials, message, error } of missingValues) {
-    it(`asks for the ${field} when it is empty`, async () => {
+    it(tagged(`asks for the ${field} when it is empty`, tag.validation), async () => {
       await logInFromMenu(credentials);
 
       expect(await error()).toBe(message);
     });
   }
 
-  knownIssue('rejects a wrong password', 'the app signs in with any password', async () => {
-    await logInFromMenu({ username: users.standard.username, password: 'wrong-password' });
+  knownIssue(
+    'rejects a wrong password',
+    { issue: 28, bug: 'the app signs in with any password', tags: [tag.security] },
+    async () => {
+      await logInFromMenu({ username: users.standard.username, password: 'wrong-password' });
 
-    expect(await loginScreen.isShown()).toBe(true);
-  });
+      expect(await loginScreen.isShown()).toBe(true);
+    },
+  );
 });

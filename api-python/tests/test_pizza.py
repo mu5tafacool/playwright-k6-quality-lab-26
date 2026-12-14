@@ -7,6 +7,7 @@ from quickpizza_api.models import Recommendation
 SAMPLES = 5
 
 
+@pytest.mark.recommendation
 class TestRecommendations:
     @pytest.mark.smoke
     def test_a_recommendation_matches_the_contract(self, user_api: QuickPizzaClient) -> None:
@@ -43,6 +44,7 @@ class TestRecommendations:
             names = [i.name for i in result.parse(Recommendation).pizza.ingredients]
             assert "Pepperoni" not in names
 
+    @pytest.mark.validation
     @pytest.mark.known_issue("POST /api/pizza with every tool excluded responds 500; expected 4xx")
     @pytest.mark.xfail(reason="known app bug, GitHub issue #3", strict=True)
     def test_excluding_every_tool_is_a_client_error_not_a_crash(

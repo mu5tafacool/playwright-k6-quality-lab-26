@@ -1,7 +1,7 @@
-import { expect, test } from '@/fixtures/baseTest';
+import { expect, knownIssue, tag, test } from '@/fixtures/baseTest';
 
-test.describe('POST /api/pizza', () => {
-  test('a vegetarian request never returns meat', async ({ userApi }) => {
+test.describe('POST /api/pizza', { tag: [tag.recommendation] }, () => {
+  test('a vegetarian request never returns meat', { tag: [tag.smoke] }, async ({ userApi }) => {
     const { status, body } = await userApi.recommendPizza({ mustBeVegetarian: true });
 
     expect(status).toBe(200);
@@ -40,22 +40,22 @@ test.describe('POST /api/pizza', () => {
     }
   });
 
-  test('known issue: excluding every tool returns 500 instead of a client error', async ({
-    userApi,
-  }) => {
-    // Found while writing this suite. Marked as expected-to-fail so the run stays green
-    // and the report shows it; if the app is fixed, this test starts "passing unexpectedly"
-    // and Playwright flags it, which is our cue to turn it into a normal test.
-    test.fail();
-    test.info().annotations.push({
-      type: 'known issue',
-      description: 'POST /api/pizza with all tools excluded responds 500; expected 4xx',
-    });
+  // Found while writing this suite. test.fail() keeps the run green and the report shows it;
+  // once the app is fixed the test "passes unexpectedly" and Playwright flags it, which is the
+  // cue to turn it into a normal test.
+  test.fail(
+    'excluding every tool is a client error, not a crash',
+    knownIssue(
+      3,
+      'POST /api/pizza with all tools excluded responds 500; expected 4xx',
+      tag.validation,
+    ),
+    async ({ userApi }) => {
+      const { status } = await userApi.recommendPizza({
+        excludedTools: ['Knife', 'Pizza cutter', 'Scissors'],
+      });
 
-    const { status } = await userApi.recommendPizza({
-      excludedTools: ['Knife', 'Pizza cutter', 'Scissors'],
-    });
-
-    expect(status).toBeLessThan(500);
-  });
+      expect(status).toBeLessThan(500);
+    },
+  );
 });

@@ -3,6 +3,7 @@
 import js from '@eslint/js';
 import playwright from 'eslint-plugin-playwright';
 import tseslint from 'typescript-eslint';
+import vocabulary from './tags.json' with { type: 'json' };
 
 // Raw Playwright queries belong in page objects and components, never in specs.
 const rawLocatorInSpec = {
@@ -38,6 +39,11 @@ export default tseslint.config(
     rules: {
       ...playwright.configs['flat/recommended'].rules,
       'playwright/no-wait-for-timeout': 'error',
+      // Tags come from tags.json; specs use the typed `tag` constants, which are always arrays here.
+      'playwright/valid-test-tags': [
+        'error',
+        { allowedTags: Object.keys(vocabulary.tags).map((name) => `@${name}`) },
+      ],
       'playwright/no-networkidle': 'error',
       'playwright/no-force-option': 'error',
       'playwright/no-conditional-in-test': 'error',

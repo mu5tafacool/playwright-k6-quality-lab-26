@@ -9,6 +9,7 @@ import { HomePage } from '../pages/HomePage';
 import { LoginPage } from '../pages/LoginPage';
 
 export { expect } from './matchers';
+export { knownIssue, tag } from '../config/tags';
 
 interface Options {
   /** Which saved session the browser starts with. Set per file: test.use({ role: 'user' }). */

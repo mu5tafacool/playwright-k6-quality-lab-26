@@ -1,6 +1,7 @@
 // Unit tests for the failure triage in tools/triage. No app or browser needed.
 // The sample report is real Playwright output from a demo run with one failure of each kind.
 import { expect, test } from '@playwright/test';
+import { tag } from '../../src/config/tags';
 import { buildDigest } from '../../tools/triage/ai';
 import { classify, commonCauses, type Category } from '../../tools/triage/classify';
 import { renderMarkdown } from '../../tools/triage/render';
@@ -10,7 +11,7 @@ const sample = loadReport('tools/triage/examples/sample-results.json');
 const records = collectRecords(sample);
 const byTitle = (title: string) => records.find((r) => r.title === title)!;
 
-test.describe('Triage rules', () => {
+test.describe('Triage rules', { tag: [tag.framework] }, () => {
   const expected: [string, Category][] = [
     ['catalog: tools list loads', 'environment'],
     ['home: recommendation appears', 'flaky'],
@@ -73,7 +74,7 @@ test.describe('Triage rules', () => {
   });
 });
 
-test.describe('Triage report', () => {
+test.describe('Triage report', { tag: [tag.framework] }, () => {
   test('failures with the same error are grouped as one shared cause', () => {
     const causes = commonCauses(records);
     const shared = causes.map((c) => c.ids.map((id) => records.find((r) => r.id === id)!.title));
@@ -112,7 +113,7 @@ test.describe('Triage report', () => {
   });
 });
 
-test.describe('AI digest', () => {
+test.describe('AI digest', { tag: [tag.framework] }, () => {
   test('masks secrets before anything leaves the machine', () => {
     const record: TestRecord = {
       ...byTitle('users: register a fixed user'),

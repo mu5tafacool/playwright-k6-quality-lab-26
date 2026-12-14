@@ -1,6 +1,6 @@
-import { expect, test } from '@/fixtures/baseTest';
+import { expect, tag, test } from '@/fixtures/baseTest';
 
-test.describe('Ratings (signed-in user)', () => {
+test.describe('Ratings (signed-in user)', { tag: [tag.ratings] }, () => {
   test('a rating made over the API shows up on the profile page', async ({
     signedInUser,
     loginPage,
@@ -17,14 +17,18 @@ test.describe('Ratings (signed-in user)', () => {
     );
   });
 
-  test('"Love it!" on the home page saves the rating', async ({ signedInUser, homePage }) => {
-    await homePage.goto();
-    const { card } = await homePage.requestPizza();
+  test(
+    '"Love it!" on the home page saves the rating',
+    { tag: [tag.smoke] },
+    async ({ signedInUser, homePage }) => {
+      await homePage.goto();
+      const { card } = await homePage.requestPizza();
 
-    await card.loveIt.click();
+      await card.loveIt.click();
 
-    await expect(card.rateResult).toHaveText('Rated!');
-    const saved = await signedInUser.api.listRatings();
-    expect(saved.body.ratings.map((r) => r.stars)).toContain(5);
-  });
+      await expect(card.rateResult).toHaveText('Rated!');
+      const saved = await signedInUser.api.listRatings();
+      expect(saved.body.ratings.map((r) => r.stars)).toContain(5);
+    },
+  );
 });

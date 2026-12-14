@@ -1,0 +1,73 @@
+{
+  "about": "The only list of test tags. Playwright, pytest and WebdriverIO all read it, so a tag means the same thing in every suite and an unknown tag fails. Names are Python identifiers (pytest markers), written with @ in TypeScript titles.",
+  "tags": {
+    "smoke": {
+      "group": "level",
+      "description": "Critical path: the app is up and its main flow works. Fast; run it first."
+    },
+    "security": {
+      "group": "risk",
+      "description": "Access control, sessions, passwords and sensitive data shown to the user."
+    },
+    "validation": {
+      "group": "risk",
+      "description": "Wrong, missing or malformed input is refused with a clear answer."
+    },
+    "known_issue": {
+      "group": "status",
+      "description": "Documents an open app bug and fails until it is fixed. Added by the known-issue helpers, never by hand."
+    },
+    "framework": {
+      "group": "status",
+      "description": "Tests of the test framework and tools themselves. No app needed."
+    },
+    "auth": {
+      "group": "area",
+      "description": "Accounts and sessions: registration, login and tokens."
+    },
+    "catalog": {
+      "group": "area",
+      "description": "Lists of what can be bought or chosen: products, tools, doughs, ingredients."
+    },
+    "recommendation": {
+      "group": "area",
+      "description": "QuickPizza's pizza recommendation and its options."
+    },
+    "ratings": {
+      "group": "area",
+      "description": "Rating a pizza and reading ratings back."
+    },
+    "admin": {
+      "group": "area",
+      "description": "Pages and actions only an admin can use."
+    },
+    "cart": {
+      "group": "area",
+      "description": "Adding, counting and removing items in the cart."
+    },
+    "checkout": {
+      "group": "area",
+      "description": "From the cart to a placed order."
+    },
+    "registration": {
+      "group": "scenario",
+      "description": "Creating a new account."
+    },
+    "login": {
+      "group": "scenario",
+      "description": "Signing in, and being refused."
+    },
+    "tokens": {
+      "group": "scenario",
+      "description": "What the API does with missing, malformed or unknown tokens."
+    },
+    "shipping": {
+      "group": "scenario",
+      "description": "Entering the delivery address."
+    },
+    "payment": {
+      "group": "scenario",
+      "description": "Entering a card and paying."
+    }
+  }
+}
