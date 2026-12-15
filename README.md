@@ -39,7 +39,8 @@ shop, on an Android emulator. Nothing in this repo touches a real production sys
   every failure, written to the GitHub Actions job summary
 - **Failure triage**: every CI run sorts failures into environment, flaky, test data, test
   code, selector/UI change or product bug, with a next step; Claude can add a second opinion
-- **Log redaction**: tokens, passwords and cookies are masked in debug output
+- **Log redaction**: any key that names a secret (`accessToken`, `x-api-key`, `Set-Cookie` ...)
+  and `Bearer` / `Basic` / `Token` header values are masked in debug output, with unit tests
 - **Architecture enforced by lint, not just documented**: specs cannot query the page, skip
   the shared fixtures or use hard waits; ESLint fails the commit and the pull request
 - **AI-assisted, human-approved changes**: Claude can open pull requests from issues; a code
@@ -173,7 +174,7 @@ The short scripts still work: `npm test`, `test:ui`, `test:api`, `test:py`, `tes
 | `ui-signed-in` | `tests/ui/signed-in` | Starts from a saved admin session                  |
 | `mobile-web`   | `tests/ui/guest`     | Same guest journeys on Pixel 7                     |
 | `api`          | `tests/api`          | HTTP only, never starts a browser (lint-enforced)  |
-| `tools`        | `tests/tools`        | Unit tests for the triage and `qa` command tools   |
+| `tools`        | `tests/tools`        | Unit tests: triage, `qa` command, log redaction    |
 
 ## Project structure
 
@@ -349,7 +350,10 @@ same pull request, CI and review as anyone else's.
 2. Claude works on its own branch, follows [CLAUDE.md](CLAUDE.md), runs typecheck, lint and
    Prettier, and commits as `claude[bot]`.
 3. Claude opens a pull request only after the owner approves it in the issue.
-4. CI runs the commit check, the Playwright, pytest and Android suites and the k6 smoke test.
+4. CI runs the commit check and every suite the change can affect.
+   The bot's workflow is limited on purpose: only the owner can start it, it may run only
+   typecheck, lint, Prettier and `gh pr create`, one run stops after 30 turns, and the action is
+   pinned to a release commit because it holds the token.
 5. [CODEOWNERS](.github/CODEOWNERS) asks the owner for a review. The ruleset blocks the merge
    until a code owner approves.
 
