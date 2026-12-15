@@ -43,8 +43,12 @@ jobs:
           cache: npm
       - run: npm ci
 
-      - uses: anthropics/claude-code-action@v1
+      # This step holds the OAuth token and write access, so it is pinned to a release commit:
+      # a moved tag cannot change what runs. Dependabot proposes new releases as PRs.
+      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # --max-turns caps one run, so a task that goes in circles stops instead of using the plan.
           claude_args: >-
+            --max-turns 30
             --allowedTools "Bash(npm run typecheck),Bash(npm run lint),Bash(npm run format:check),Bash(npx prettier --write:*),Bash(gh pr create:*)"
