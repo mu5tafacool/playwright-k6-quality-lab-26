@@ -1,10 +1,14 @@
 /**
  * Masks secrets before anything is logged or attached to a report.
- * Keys are matched case-insensitively; header values like "Token abc" are masked too.
+ * A key is sensitive when its name contains a secret word in any spelling: `accessToken`,
+ * `x-api-key`, `refresh_token`, `Set-Cookie`, `clientSecret`. Header values like
+ * "Token abc", "Bearer abc" or "Basic abc" are masked too.
  */
-const SENSITIVE_KEYS =
-  /^(password|token|authorization|cookie|set-cookie|csrf|secret|api[-_]?key)$/i;
-const AUTH_HEADER_VALUE = /\b(token|bearer)\s+[A-Za-z0-9._-]+/gi;
+const SECRET_WORDS =
+  /password|passwd|passphrase|token|authorization|^auth$|cookie|csrf|xsrf|secret|apikey|privatekey|session|credential/;
+const isSensitiveKey = (key: string): boolean =>
+  SECRET_WORDS.test(key.toLowerCase().replace(/[-_\s]/g, ''));
+const AUTH_HEADER_VALUE = /\b(token|bearer|basic)\s+[A-Za-z0-9._~+/=-]+/gi;
 const MASK = '***';
 
 export function redact<T>(value: T): T {
@@ -18,7 +22,7 @@ export function redact<T>(value: T): T {
     return Object.fromEntries(
       Object.entries(value).map(([key, inner]) => [
         key,
-        SENSITIVE_KEYS.test(key) ? MASK : redact(inner),
+        isSensitiveKey(key) ? MASK : redact(inner),
       ]),
     ) as T;
   }
