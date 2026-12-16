@@ -75,13 +75,17 @@ jobs:
           NIGHTLY: ${{ github.event_name == 'schedule' || inputs.nightly == true }}
         run: |
           echo "playwright=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")" >> "$GITHUB_OUTPUT"
-          pinned=$(sed -n 's/^ *image: *//p' docker-compose.yml | head -n 1)
-          image=$([ "$NIGHTLY" = true ] && echo "${pinned%%:*}:latest" || echo "$pinned")
+          # The image name without a trailing comment, digest or tag. The tag is a colon after the
+          # last slash, so a registry port (registry:5000/app:1.2) stays.
+          pinned=$(sed -n 's/^ *image: *\([^ #]*\).*/\1/p' docker-compose.yml | head -n 1)
+          repo=${pinned%@*}
+          [[ ${repo##*/} == *:* ]] && repo=${repo%:*}
+          image=$([ "$NIGHTLY" = true ] && echo "$repo:latest" || echo "$pinned")
           echo "app-image=$image" >> "$GITHUB_OUTPUT"
           echo "nightly=$NIGHTLY" >> "$GITHUB_OUTPUT"
           echo "QuickPizza image: $image (nightly: $NIGHTLY)"
 
-      # The `test` job always runs: it is the required check and lints every file in the repo.
+      # The `test` job always runs: it lints every file in the repo.
       # The slower suites run only when their own files, or files they all share, changed.
       - id: filter
         if: github.event_name == 'pull_request'
@@ -312,7 +316,7 @@ jobs:
       - name: Wait for QuickPizza
         run: timeout 60 bash -c 'until curl -sf http://localhost:3333/ > /dev/null; do sleep 2; done'
 
-      - uses: grafana/setup-k6-action@v1
+      - uses: grafana/setup-k6-action@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1.3.0
 
       - name: k6 smoke
         run: mkdir -p perf/results && k6 run perf/smoke.js
@@ -329,6 +333,24 @@ jobs:
           path: perf/results/
           retention-days: 14
 
+  ci-gate:
+    # The one required check: red when any job failed or was cancelled. A job skipped by its path
+    # filter is fine. A new job only needs adding here, never to the ruleset.
+    needs: [commitlint, setup, test, api-python, mobile, perf-smoke]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          failed=$(echo "$RESULTS" | jq -r '[to_entries[] | select(.value.result == "failure" or .value.result == "cancelled") | .key] | join(", ")')
+          if [ -n "$failed" ]; then
+            echo "::error::Failed or cancelled: $failed"
+            exit 1
+          fi
+
   nightly-report:
     # One open issue while the nightly fails: created on the first red night, its text updated on
     # later red nights (an edit sends no notification), closed with a comment when green again.
@@ -344,11 +366,13 @@ jobs:
       FAILED: ${{ contains(needs.*.result, 'failure') }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       APP_IMAGE: ${{ needs.setup.outputs.app-image }}
+      RESULTS: ${{ toJSON(needs) }}
     steps:
       - run: |
           issue=$(gh issue list --label nightly-failure --state open --json number --jq '.[0].number // empty')
-          body=$(printf 'The nightly run fails.\n\n- Last failing run: %s\n- QuickPizza image: `%s`\n- Date: %s\n\nOpen the run, fix the cause, and this issue closes itself on the next green night.' \
-            "$RUN_URL" "$APP_IMAGE" "$(date -u +%F)")
+          failed=$(echo "$RESULTS" | jq -r '[to_entries[] | select(.value.result == "failure") | "`\(.key)`"] | join(", ")')
+          body=$(printf 'The nightly run fails.\n\n- Failed jobs: %s\n- Last failing run: %s\n- QuickPizza image: `%s`\n- Date: %s\n\nOpen the run, fix the cause, and this issue closes itself on the next green night.' \
+            "$failed" "$RUN_URL" "$APP_IMAGE" "$(date -u +%F)")
           if [ "$FAILED" = true ]; then
             if [ -n "$issue" ]; then
               gh issue edit "$issue" --body "$body"
