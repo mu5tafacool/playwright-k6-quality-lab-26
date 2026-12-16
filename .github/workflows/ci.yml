@@ -9,7 +9,8 @@ on:
   # To run it only after main changed, add a step to `setup` that compares github.sha with the
   # last nightly's head_sha (gh run list --event schedule) and sets nightly=false when they match.
   schedule:
-    - cron: '0 3 * * *' # 03:00 UTC, 06:00 in Istanbul
+    # Not on the hour: GitHub delays or drops scheduled runs most at :00, when load peaks.
+    - cron: '17 3 * * *' # 03:17 UTC, 06:17 in Istanbul
   workflow_dispatch:
     inputs:
       nightly:
