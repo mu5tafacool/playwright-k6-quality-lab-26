@@ -14,8 +14,9 @@ export abstract class BaseScreen {
   /** Where this screen scrolls. Most screens scroll their content; a list can name itself. */
   protected readonly scrollArea: string = scrollableArea();
 
-  async waitUntilShown(): Promise<this> {
-    await $(this.trait).waitForDisplayed();
+  /** Waits for the screen; `timeout` overrides the default wait (for example, the app's cold start). */
+  async waitUntilShown(timeout?: number): Promise<this> {
+    await $(this.trait).waitForDisplayed({ timeout });
     return this;
   }
 
