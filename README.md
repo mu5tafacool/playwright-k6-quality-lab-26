@@ -223,6 +223,9 @@ job page.
 - **Only the journeys are measured.** k6 counts `setup()` requests in its plain metrics, so every
   script runs a scenario named `journey` and thresholds and summaries read
   `metric{scenario:journey}`. Registering 200 users never moves a percentile.
+- **On a real product the pool is prepared beforehand.** Live sign-up in `setup()` suits this
+  local app. Behind slow password hashing, a rate limit or a WAF it would hit k6's 60 s setup
+  timeout, so the accounts would be created once and read from a file with `SharedArray`.
 
 ## Design decisions
 
@@ -244,9 +247,13 @@ job page.
   `:latest` first, so a breaking release shows up before that PR does.
 - **Each pull request runs what it can break.** A `setup` job reads the changed files
   ([paths-filter](https://github.com/dorny/paths-filter)): the `test` job (lint and the
-  Playwright suite) always runs and is the required check; pytest, Android and k6 run when
-  their folders, `tags.json`, `docker-compose.yml` or the workflow change. A filter on the job,
-  not on the workflow, matters: a required check that never starts would block the merge.
+  Playwright suite) always runs; pytest, Android and k6 run when their folders, `tags.json`,
+  `docker-compose.yml` or the workflow change. A filter on the job, not on the workflow, matters:
+  a check that never starts would block the merge.
+- **One required check gates every job.** `ci-gate` waits for all jobs and turns red if any of
+  them failed or was cancelled; a job skipped by its filter counts as fine. The ruleset asks only
+  for `ci-gate`, so a broken Android or k6 run blocks the merge too, and a new job is added in
+  the workflow alone.
 - **Dependencies stay current through tested PRs.** Dependabot opens weekly update PRs; a new
   Playwright (and Chrome) only lands after the full suite passed on it and a code owner approved.
 
@@ -334,7 +341,7 @@ Rules are checked by tools, so they hold no matter who (or which AI assistant) w
 | Nothing reaches `main` without a green pull request          | GitHub ruleset and required checks     |
 
 The ruleset on `main` asks for a pull request, one approval from a code owner and two green
-required checks: `test` (the Playwright suite) and `api-python` (the pytest suite). The branch
+required check: `ci-gate`, which is green only when every job that ran passed. The branch
 must also be up to date with `main` before it merges, so checks always run on the code that lands.
 
 Rules that need judgement (reuse before adding a method, one behaviour per test, locator
