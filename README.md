@@ -256,6 +256,10 @@ job page.
   the workflow alone.
 - **Dependencies stay current through tested PRs.** Dependabot opens weekly update PRs; a new
   Playwright (and Chrome) only lands after the full suite passed on it and a code owner approved.
+- **Releases mark finished milestones.** A version is tagged on `main` after a green nightly
+  ([semver](https://semver.org): a new platform or suite is a minor version). Its notes are
+  generated from the merged pull requests, grouped by label (`.github/release.yml`).
+  `npm run version:set -- 1.1.0` (or `minor`) updates every package.json and the lockfile at once.
 
 ## One API, two languages
 

@@ -1,6 +1,6 @@
 {
   "name": "playwright-k6-quality-lab-26",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Playwright + TypeScript, k6 and AI-assisted failure triage against the open-source QuickPizza demo app",
   "license": "MIT",
@@ -8,6 +8,7 @@
     "mobile"
   ],
   "scripts": {
+    "version:set": "npm version --no-git-tag-version --workspaces --include-workspace-root",
     "app:up": "docker compose up -d --wait",
     "app:down": "docker compose down",
     "test": "playwright test",
