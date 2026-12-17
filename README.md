@@ -11,6 +11,31 @@ demo app by Grafana, running locally in Docker. The mobile suite tests the
 [Sauce Labs My Demo App](https://github.com/saucelabs/my-demo-app-android), an open-source demo
 shop, on an Android emulator. Nothing in this repo touches a real production system.
 
+## See it in action
+
+Output of a scheduled nightly run
+([CI #84](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/actions/runs/50024145786)).
+GitHub shows job summaries only to signed-in users, so they are copied here.
+
+**Pipeline**: four suites run in parallel; `ci-gate` is the one required check, and
+`nightly-report` opens or closes the nightly issue.
+
+![CI pipeline: setup, then test, api-python, mobile and perf-smoke, then ci-gate and nightly-report](docs/images/ci-pipeline.png)
+
+**Playwright**: 103 tests on Chromium, Firefox and WebKit, the slowest steps and tests, failure
+triage, and a known app bug that still reproduces.
+
+<img src="docs/images/ci-test-summary.png" width="720" alt="Playwright job summary: step timeline, slowest steps and tests, failure triage, known issues">
+
+**Android**: every test with its tags and time; ⚠️ rows pass because they confirm a known app
+bug, each linked to its issue.
+
+<img src="docs/images/ci-mobile-summary.png" width="720" alt="Android job summary: 13 tests, 3 confirming known app bugs, with tags and durations">
+
+**k6 smoke**: thresholds and percentiles of the measured journey.
+
+<img src="docs/images/ci-k6-summary.png" width="560" alt="k6 smoke summary: all thresholds passed, request count, error rate and p95/p99 durations">
+
 ## What it shows
 
 - **Page Object Model** with one base class, reusable components and every locator in one place
