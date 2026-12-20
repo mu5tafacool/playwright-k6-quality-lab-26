@@ -87,36 +87,21 @@ Select Android tests with the repo's `qa` command (see the root README, "Running
 
 ## How a run works
 
-The path of one Android run, to know which part to look at when it fails. The reasons behind the
-fresh app, the pinned app and the single Appium server are under [Architecture](#architecture).
-iOS takes the same path with the XCUITest driver and a simulator.
-
 ```mermaid
-sequenceDiagram
-  participant T as Test (spec + screens)
-  participant W as WebdriverIO
-  participant A as Appium + UiAutomator2
-  participant P as App on the emulator
-
-  W->>W: check the device and the app checksum
-  W->>A: start the server, open a session
-  A->>P: install and open the app
-  loop every test
-    W->>A: clearApp, activateApp (beforeTest)
-    A->>P: clear the data, open the app
-    T->>W: catalogScreen.openProduct(name)
-    W->>A: find element, click (HTTP)
-    A->>P: tap on the screen
-  end
-  W->>A: close the session, stop the server
+flowchart LR
+  T[Test] --> W[WebdriverIO] -->|HTTP| A[Appium server] --> D[Driver<br/>UiAutomator2 or XCUITest] --> P[App on the emulator<br/>or simulator]
 ```
 
-| It fails at          | Look at                                                             |
-| -------------------- | ------------------------------------------------------------------- |
-| Device or app check  | The message in the terminal (`onPrepare` in `wdio.android.conf.ts`) |
-| Opening the session  | `mobile/reports/logs/`, then the capabilities in the same config    |
-| Before the test body | `beforeTest`: the app did not show the catalog in time              |
-| Inside a test        | Screenshot and UI tree in `mobile/reports/failures/`                |
+1. **Before the tests:** check the device and the app file, start Appium, open a session.
+2. **Every test:** clear the app data, open the app, run the test.
+3. **After the tests:** save evidence of failures, write `reports/summary.md`, stop Appium.
+
+| It fails at          | Look at                                                          |
+| -------------------- | ---------------------------------------------------------------- |
+| Device or app check  | The message in the terminal (`onPrepare` in the platform config) |
+| Opening the session  | `mobile/reports/logs/`, then the capabilities in that config     |
+| Before the test body | `beforeTest`: the app did not show the catalog in time           |
+| Inside a test        | Screenshot and UI tree in `mobile/reports/failures/`             |
 
 ## Architecture
 
