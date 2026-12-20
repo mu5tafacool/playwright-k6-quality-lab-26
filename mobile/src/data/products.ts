@@ -1,5 +1,12 @@
+import { byPlatform } from '../platform.ts';
+
 // Catalog facts of the pinned app build (app.config.json). A new app version may change them.
-export const backpack = { name: 'Sauce Labs Backpack', price: '$ 29.99', priceValue: 29.99 };
+export const backpack = {
+  // The iOS app lists every colour as its own product.
+  name: byPlatform({ android: 'Sauce Labs Backpack', ios: 'Sauce Labs Backpack - Black' }),
+  price: '$ 29.99',
+  priceValue: 29.99,
+};
 
 /** Flat delivery fee the app adds at review time. */
 export const deliveryFee = 5.99;

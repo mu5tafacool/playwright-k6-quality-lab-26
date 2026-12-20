@@ -2,11 +2,12 @@
   "name": "@quality-lab/mobile",
   "version": "1.0.0",
   "private": true,
-  "description": "Appium + WebdriverIO tests for the Sauce Labs My Demo App (Android first, iOS-ready)",
+  "description": "Appium + WebdriverIO tests for the Sauce Labs My Demo App (Android and iOS)",
   "license": "MIT",
   "type": "module",
   "scripts": {
     "test:android": "wdio run config/wdio.android.conf.ts",
+    "test:ios": "wdio run config/wdio.ios.conf.ts",
     "typecheck": "tsc --noEmit",
     "fetch-app": "tsx scripts/fetch-app.ts"
   },
@@ -20,6 +21,7 @@
     "@wdio/types": "^10.2.0",
     "appium": "^4.1.0",
     "appium-uiautomator2-driver": "^10.8.5",
+    "appium-xcuitest-driver": "^13.11.1",
     "webdriverio": "^10.2.0"
   }
 }

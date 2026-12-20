@@ -1,16 +1,31 @@
 // Product detail: name, price, quantity and "Add to cart".
-import { a11y, resourceId } from '../selectors.ts';
+import { byPlatform } from '../platform.ts';
+import { a11y, iosPredicate, resourceId } from '../selectors.ts';
 import { BaseScreen } from './BaseScreen.ts';
 
 const locators = {
-  addToCart: a11y('Tap to add product to cart'),
-  increaseQuantity: a11y('Increase item quantity'),
-  name: resourceId('productTV'),
-  price: resourceId('priceTV'),
+  addToCart: byPlatform({
+    android: a11y('Tap to add product to cart'),
+    ios: a11y('AddToCart'),
+  }),
+  increaseQuantity: byPlatform({
+    android: a11y('Increase item quantity'),
+    ios: a11y('AddPlus Icons'),
+  }),
+  screen: byPlatform({
+    android: resourceId('productTV'),
+    ios: a11y('ProductDetails-screen'),
+  }),
+  // The iOS app gives the name no id, so it is found by the brand it starts with.
+  name: byPlatform({
+    android: resourceId('productTV'),
+    ios: iosPredicate('type == "XCUIElementTypeStaticText" AND name BEGINSWITH "Sauce Labs"'),
+  }),
+  price: byPlatform({ android: resourceId('priceTV'), ios: a11y('Price') }),
 };
 
 class ProductScreen extends BaseScreen {
-  protected readonly trait = locators.name;
+  protected readonly trait = locators.screen;
 
   async name(): Promise<string> {
     return this.textOf(locators.name);

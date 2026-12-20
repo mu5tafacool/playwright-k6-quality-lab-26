@@ -1,11 +1,11 @@
-// Settings every platform shares. Platform files (wdio.android.conf.ts, later wdio.ios.conf.ts)
+// Settings every platform shares. Platform files (wdio.android.conf.ts, wdio.ios.conf.ts)
 // add only their capabilities, so a new platform never copies runner, reporter or timeout setup.
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { reportHooks } from './report.ts';
 
-const mobileRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+export const mobileRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const reportsDir = join(mobileRoot, 'reports');
 
 // npm workspaces install the Appium drivers in the repo root's node_modules, and Appium looks for

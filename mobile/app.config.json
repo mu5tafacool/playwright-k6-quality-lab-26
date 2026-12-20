@@ -2,9 +2,17 @@
   "android": {
     "name": "Sauce Labs My Demo App",
     "version": "2.3.0",
-    "packageName": "com.saucelabs.mydemoapp.android",
+    "appId": "com.saucelabs.mydemoapp.android",
     "file": "mda-2.3.0-27.apk",
     "url": "https://github.com/saucelabs/my-demo-app-android/releases/download/2.3.0/mda-2.3.0-27.apk",
     "sha256": "bd3a3d6f2d50e076b2701ed2cc6a0ca82157b40a7033cf5be9f5d084b6591ec8"
+  },
+  "ios": {
+    "name": "Sauce Labs My Demo App",
+    "version": "2.4.0",
+    "appId": "com.saucelabs.mydemo.app.ios",
+    "file": "SauceLabs-Demo-App-2.4.0.Simulator.zip",
+    "url": "https://github.com/saucelabs/my-demo-app-ios/releases/download/2.4.0/SauceLabs-Demo-App.Simulator.zip",
+    "sha256": "7c134cde990fa166fed96d94015ad96bbd2ffd43d5c678b00d622802dbc3270a"
   }
 }
