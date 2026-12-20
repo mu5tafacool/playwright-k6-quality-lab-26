@@ -1,8 +1,11 @@
 # Mobile tests (Appium + WebdriverIO)
 
-Native Android tests for the [Sauce Labs My Demo App](https://github.com/saucelabs/my-demo-app-android),
-an open-source demo shop made for test automation practice. The suite uses **Appium**
-(UiAutomator2 driver) through **WebdriverIO** with Mocha, in TypeScript.
+Native Android and iOS tests for the Sauce Labs My Demo App
+([Android](https://github.com/saucelabs/my-demo-app-android),
+[iOS](https://github.com/saucelabs/my-demo-app-ios)), an open-source demo shop made for test
+automation practice. The suite uses **Appium** (UiAutomator2 and XCUITest drivers) through
+**WebdriverIO** with Mocha, in TypeScript. Android runs every spec; iOS runs the catalog spec so
+far, and the other screens follow.
 
 It follows the same design as the Playwright suite in the repo root: specs describe behaviour,
 screen objects hold the locators, and lint enforces the layers.
@@ -19,6 +22,8 @@ screen objects hold the locators, and lint enforces the layers.
 
 ## Setup (once)
 
+### Android
+
 1. Install [Android Studio](https://developer.android.com/studio). In its Device Manager create
    one virtual device (any recent Pixel with a Google APIs image).
 2. Make `adb` and `emulator` available in the terminal (`ANDROID_HOME` and `PATH`):
@@ -28,8 +33,14 @@ screen objects hold the locators, and lint enforces the layers.
    export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
    ```
 
-3. From the repo root: `npm ci`. This installs Appium, the UiAutomator2 driver and WebdriverIO
-   into the project. Nothing is installed globally.
+3. From the repo root: `npm ci`. This installs Appium, its drivers and WebdriverIO into the
+   project. Nothing is installed globally.
+
+### iOS
+
+macOS only. Install Xcode with an iOS simulator, then run `npm ci` from the repo root. The first
+iOS run compiles WebDriverAgent, the helper app that taps and reads the screen, and takes a few
+minutes. Later runs reuse it.
 
 ## Run
 
@@ -38,18 +49,20 @@ From the repo root:
 ```bash
 npm run mobile:emulator   # starts the first virtual device (keep this terminal open)
 npm run mobile:devices    # check: the emulator is listed as "device"
-npm run test:mobile       # downloads the app if needed, starts Appium, runs all specs
+npm run test:mobile       # Android: downloads the app if needed, starts Appium, runs all specs
+npm run test:ios          # iOS: the same, and starts the simulator itself
 ```
 
-| Command                       | What it does                                                  |
-| ----------------------------- | ------------------------------------------------------------- |
-| `npm run mobile:emulator`     | Starts the first Android virtual device, without saving state |
-| `npm run mobile:devices`      | Lists running devices and emulators (`adb devices`)           |
-| `npm run mobile:fetch-app`    | Downloads the pinned app and checks its SHA-256               |
-| `npm run test:mobile`         | Runs the Android suite                                        |
-| `npm run typecheck -w mobile` | Type check of the mobile workspace                            |
+| Command                       | What it does                                                              |
+| ----------------------------- | ------------------------------------------------------------------------- |
+| `npm run mobile:emulator`     | Starts the first Android virtual device, without saving state             |
+| `npm run mobile:devices`      | Lists running devices and emulators (`adb devices`)                       |
+| `npm run mobile:fetch-app`    | Downloads the pinned Android app and checks its SHA-256; `-- ios` for iOS |
+| `npm run test:mobile`         | Runs the Android suite                                                    |
+| `npm run test:ios`            | Runs the iOS suite on a simulator                                         |
+| `npm run typecheck -w mobile` | Type check of the mobile workspace                                        |
 
-Select tests with the repo's `qa` command (see the root README, "Running tests"):
+Select Android tests with the repo's `qa` command (see the root README, "Running tests"):
 
 | Goal                               | Command                                                     |
 | ---------------------------------- | ----------------------------------------------------------- |
@@ -62,30 +75,69 @@ Select tests with the repo's `qa` command (see the root README, "Running tests")
 - Tags sit at the end of each title (`Cart @cart`, `adds a product ... @smoke`), built with
   `tagged()` from `src/tags.ts` and the shared `tags.json`; `--tag` becomes `--mochaOpts.grep`.
 - With more than one device, choose one: `ANDROID_SERIAL=emulator-5554 npm run test:mobile`.
+- iOS uses the iPhone 17 simulator; choose another by name:
+  `IOS_SIMULATOR="iPhone Air" npm run test:ios`. Filters go to WebdriverIO directly:
+  `npm run test:ios -- --spec catalog --mochaOpts.grep @smoke`.
 - Tags are written with `tagged()` and `tag.x` only; lint rejects a raw `'@smoke'` string.
 - Appium and WebdriverIO logs go to `mobile/reports/logs/`.
 - A failed test saves a screenshot (`.png`) and the UI tree the locators ran against (`.xml`)
   to `mobile/reports/failures/`. Open the XML to see which ids and texts were on screen.
 - Every run ends with `mobile/reports/summary.md`: one row per test, ⚠️ for a known app bug.
-- If no device is running, the run stops at once with a message instead of a long timeout.
+- If no Android device is running, the run stops at once with a message instead of a long timeout.
+
+## How a run works
+
+The path of one Android run, to know which part to look at when it fails. The reasons behind the
+fresh app, the pinned app and the single Appium server are under [Architecture](#architecture).
+iOS takes the same path with the XCUITest driver and a simulator.
+
+```mermaid
+sequenceDiagram
+  participant T as Test (spec + screens)
+  participant W as WebdriverIO
+  participant A as Appium + UiAutomator2
+  participant P as App on the emulator
+
+  W->>W: check the device and the app checksum
+  W->>A: start the server, open a session
+  A->>P: install and open the app
+  loop every test
+    W->>A: clearApp, activateApp (beforeTest)
+    A->>P: clear the data, open the app
+    T->>W: catalogScreen.openProduct(name)
+    W->>A: find element, click (HTTP)
+    A->>P: tap on the screen
+  end
+  W->>A: close the session, stop the server
+```
+
+| It fails at          | Look at                                                             |
+| -------------------- | ------------------------------------------------------------------- |
+| Device or app check  | The message in the terminal (`onPrepare` in `wdio.android.conf.ts`) |
+| Opening the session  | `mobile/reports/logs/`, then the capabilities in the same config    |
+| Before the test body | `beforeTest`: the app did not show the catalog in time              |
+| Inside a test        | Screenshot and UI tree in `mobile/reports/failures/`                |
 
 ## Architecture
 
 ```text
 tests/*.e2e.ts          behaviour only: no locators, no driver calls
   ↓
-src/flows/              goals across screens (add to cart, log in from the menu)
+src/flows/              goals across screens (start a fresh app, add to cart, log in)
 src/screens/            one class per screen, on top of BaseScreen
 src/components/         parts shown on many screens (AppHeader: menu, cart badge)
   ↓
 src/selectors.ts        the only place that builds locator strings
+src/platform.ts         byPlatform(): picks the Android or iOS value
 src/data/               users, address, card, products
 src/app-files.ts        app version, download and checksum
-config/                 wdio.shared.conf.ts + wdio.android.conf.ts
+config/                 wdio.shared.conf.ts + one file per platform (android, ios)
 ```
 
 - **Fresh app per test.** `beforeTest` clears the app data and opens it again, so no cart or
   signed-in user leaks from one test into the next. Tests can run in any order.
+- **One spec, two apps.** The Android and iOS apps are separate projects with different ids. A
+  screen lists both with `byPlatform({ android, ios })`, so specs hold no platform checks.
 - **Any screen size.** A screen's `trait` (the element that proves it is shown) sits at its top.
   Taps, typing and reads scroll to their element first when it is off screen, with short swipes
   inside the app's scroll area (a long swipe from the bottom edge is Android's "go home" gesture).
@@ -101,11 +153,12 @@ Priority, the same idea as in Playwright:
 
 1. **Accessibility id** (`a11y('Login button')` → `~Login button`): content-desc on Android,
    accessibilityIdentifier on iOS. Stable and also helps screen-reader users.
-2. **Resource id** (`resourceId('cartTV')`): when the app gives no accessibility id.
+2. **Resource id** (`resourceId('cartTV')`) on Android, **predicate** (`iosPredicate(...)`) on iOS:
+   when the app gives no accessibility id.
 3. **Text**: only when there is nothing else.
 
 Never XPath and never positions on the screen. Screens build locators only through
-`src/selectors.ts`, so a change of strategy (or iOS) touches one file.
+`src/selectors.ts`, so a change of strategy touches one file.
 
 How to find a locator:
 
@@ -156,8 +209,8 @@ not only against the tests:
 ## CI
 
 The `mobile` job runs on pull requests that change `mobile/`, `tags.json`, the lockfile or the
-workflow, on every push to `main` and every night: Ubuntu with KVM, an Android 14 (API 34) emulator
-from [android-emulator-runner](https://github.com/ReactiveCircus/android-emulator-runner),
+workflow, on every push to `main` and every night. It is Android only for now:
+Ubuntu with KVM, an Android 14 (API 34) emulator from [android-emulator-runner](https://github.com/ReactiveCircus/android-emulator-runner),
 animations off. The emulator snapshot and the app file are cached, so only the first run is slow.
 The run summary is added to the job page. Logs, plus the screenshot and UI tree of every failed
 test, are uploaded as the `mobile-reports` artifact.
@@ -165,10 +218,10 @@ test, are uploaded as the `mobile-reports` artifact.
 ## Updating
 
 - **New app version:** change `version`, `file`, `url` and `sha256` in `app.config.json` (the
-  SHA-256 is shown on the GitHub release page), run `npm run mobile:fetch-app`, then the suite.
+  SHA-256 is shown on the GitHub release page), run `npm run mobile:fetch-app`
+  (`-- ios` for iOS), then the suite.
   The CI cache key is the hash of this file, so CI downloads the new app by itself.
 - **Appium, driver, WebdriverIO:** Dependabot groups them (`appium`, `webdriverio`) into one PR
   each, so related packages move together and a failing update is one revert.
-- **iOS (planned):** add the app to `app.config.json`, a `wdio.ios.conf.ts` with the XCUITest
-  driver, and the iOS branch in `selectors.ts`. Screens and specs stay the same as long as the
-  app uses the same accessibility ids.
+- **Next spec on iOS:** add the iOS locators to its screens with `byPlatform()`, then add the spec
+  to `specs` in `wdio.ios.conf.ts`.
