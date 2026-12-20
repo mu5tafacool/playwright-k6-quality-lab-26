@@ -32,6 +32,7 @@
     "lint:py": "cd api-python && uv run ruff check . && uv run ruff format --check . && uv run mypy",
     "mobile:fetch-app": "npm run fetch-app -w mobile --",
     "test:mobile": "npm run test:android -w mobile",
+    "test:ios": "npm run test:ios -w mobile --",
     "mobile:devices": "adb devices",
     "mobile:emulator": "emulator -avd \"$(emulator -list-avds | head -n 1)\" -no-snapshot-save"
   },

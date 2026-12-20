@@ -3,13 +3,13 @@
 [![CI](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/actions/workflows/ci.yml/badge.svg)](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/actions/workflows/ci.yml)
 
 A test automation portfolio project: a **Playwright + TypeScript** framework for UI and API
-testing, a pytest API suite, performance tests (k6), AI failure triage and native Android tests
-with **Appium + WebdriverIO**.
+testing, a pytest API suite, performance tests (k6), AI failure triage and native
+Android and iOS tests with **Appium + WebdriverIO**.
 
 The web system under test is [QuickPizza](https://github.com/grafana/quickpizza), an open-source
 demo app by Grafana, running locally in Docker. The mobile suite tests the
 [Sauce Labs My Demo App](https://github.com/saucelabs/my-demo-app-android), an open-source demo
-shop, on an Android emulator. Nothing in this repo touches a real production system.
+shop, on an Android emulator and an iOS simulator. Nothing in this repo touches a real production system.
 
 ## See it in action
 
@@ -47,8 +47,8 @@ bug, each linked to its issue.
 - **UI and API tests** sharing one typed API client
 - **The same API tested in Python too**: pytest with pydantic contract checks, ruff and strict
   mypy ([api-python](api-python/README.md))
-- **Native Android tests** with Appium and WebdriverIO: screen objects, a pinned app checked by
-  SHA-256, a fresh app per test and an emulator in CI ([mobile](mobile/README.md))
+- **Native mobile tests** with Appium and WebdriverIO: screen objects, a pinned app checked by
+  SHA-256, a fresh app per test. Android runs in CI; iOS runs locally, catalog first ([mobile](mobile/README.md))
 - **Negative and security-minded API checks**: cross-user access, token handling, no user
   enumeration on login
 - **Known app bugs documented as tests** (`test.fail()`, `xfail`, `knownIssue()`): they fail
@@ -176,16 +176,17 @@ tag strings against the list and pytest runs with `--strict-markers`.
 
 ### Other commands
 
-| Command                                      | What it does                                    |
-| -------------------------------------------- | ----------------------------------------------- |
-| `npm run triage`                             | Explain the last run's failures                 |
-| `npm run mobile:emulator`                    | Starts the first Android virtual device         |
-| `npm run mobile:devices`                     | Lists running devices and emulators             |
-| `npm run mobile:fetch-app`                   | Downloads the pinned demo app (SHA-256 checked) |
-| `npm run lint` / `npm run lint:fix`          | Architecture and test-quality rules             |
-| `npm run lint:py`                            | ruff and strict mypy for the Python suite       |
-| `DEBUG=qa npx playwright test --project=api` | API debug logs (secrets redacted)               |
-| `TEST_ENV=local\|ci\|remote`                 | Timeout profile                                 |
+| Command                                      | What it does                                     |
+| -------------------------------------------- | ------------------------------------------------ |
+| `npm run triage`                             | Explain the last run's failures                  |
+| `npm run mobile:emulator`                    | Starts the first Android virtual device          |
+| `npm run mobile:devices`                     | Lists running devices and emulators              |
+| `npm run test:ios`                           | Runs the iOS suite on a simulator (macOS, Xcode) |
+| `npm run mobile:fetch-app`                   | Downloads the pinned demo app (SHA-256 checked)  |
+| `npm run lint` / `npm run lint:fix`          | Architecture and test-quality rules              |
+| `npm run lint:py`                            | ruff and strict mypy for the Python suite        |
+| `DEBUG=qa npx playwright test --project=api` | API debug logs (secrets redacted)                |
+| `TEST_ENV=local\|ci\|remote`                 | Timeout profile                                  |
 
 The short scripts still work: `npm test`, `test:ui`, `test:api`, `test:py`, `test:mobile`,
 `perf:smoke`, `perf:load`, `perf:stress`.
@@ -217,7 +218,7 @@ src/
 tests/
   api/  setup/  tools/  ui/
 api-python/     pytest API suite (client, pydantic models, fixtures)
-mobile/         Appium + WebdriverIO Android suite (own npm workspace)
+mobile/         Appium + WebdriverIO Android and iOS suite (own npm workspace)
 tools/
   run/          npm run qa: one command and option set for every runner
   triage/       failure triage (rules + optional Claude second opinion)
@@ -309,13 +310,15 @@ The repo has two kinds of mobile tests, on purpose:
 
 | Question       | Playwright `mobile-web` project          | Appium suite (`mobile/`)              |
 | -------------- | ---------------------------------------- | ------------------------------------- |
-| What is tested | The QuickPizza website on a phone screen | A native Android app                  |
-| Runs on        | Chromium emulating a Pixel 7             | Android emulator (UiAutomator2)       |
+| What is tested | The QuickPizza website on a phone screen | A native app (Android, iOS)           |
+| Runs on        | Chromium emulating a Pixel 7             | Android emulator, iOS simulator       |
 | Locators       | Role, label, text (DOM)                  | Accessibility id, resource id         |
 | Objects        | Page objects (`src/pages`)               | Screen objects (`mobile/src/screens`) |
 | Shared         | Layers, locator priority, lint rules     | Layers, locator priority, lint rules  |
 
 Locators are not shared between web and native: the UI trees are different. The design is shared.
+For the path of one command from a spec to the phone, see
+[How a run works](mobile/README.md#how-a-run-works).
 
 ## Failure triage
 
@@ -407,7 +410,7 @@ from other people never run it.
 - [x] `tools/`: failure triage with rules in CI and an optional Claude second opinion
 - [x] Python pytest API suite ([api-python](api-python/README.md))
 - [x] Appium mobile tests on the Sauce Labs demo app ([mobile](mobile/README.md))
-- [ ] iOS run of the same mobile suite (XCUITest)
+- [ ] iOS run of the same mobile suite (XCUITest): catalog done; login, cart, checkout and CI next
 
 ## Author
 

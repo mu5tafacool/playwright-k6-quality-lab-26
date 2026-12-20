@@ -1,12 +1,16 @@
 // The product catalog: the first screen after launch.
 import { $$ } from '@wdio/globals';
 
+import { byPlatform } from '../platform.ts';
 import { a11y } from '../selectors.ts';
 import { BaseScreen } from './BaseScreen.ts';
 
 const locators = {
-  productList: a11y('Displays all products of catalog'),
-  productTitle: a11y('Product Title'),
+  productList: byPlatform({
+    android: a11y('Displays all products of catalog'),
+    ios: a11y('Catalog-screen'),
+  }),
+  productTitle: byPlatform({ android: a11y('Product Title'), ios: a11y('Product Name') }),
   productImage: a11y('Product Image'),
 };
 

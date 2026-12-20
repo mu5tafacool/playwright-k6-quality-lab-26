@@ -6,12 +6,14 @@ import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export type Platform = 'android';
+export const platforms = ['android', 'ios'] as const;
+export type Platform = (typeof platforms)[number];
 
 interface AppEntry {
   name: string;
   version: string;
-  packageName: string;
+  /** Package name on Android, bundle id on iOS. */
+  appId: string;
   file: string;
   url: string;
   sha256: string;

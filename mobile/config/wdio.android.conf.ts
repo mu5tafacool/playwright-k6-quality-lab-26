@@ -2,17 +2,9 @@
 // Pick a device with ANDROID_SERIAL (see `adb devices`); without it the first device is used.
 import { execFileSync } from 'node:child_process';
 
-import { browser } from '@wdio/globals';
-
-import { appEntry, appPath, ensureApp } from '../src/app-files.ts';
-import { catalogScreen } from '../src/screens/CatalogScreen.ts';
+import { appPath, ensureApp } from '../src/app-files.ts';
+import { startFreshApp } from '../src/flows/app.ts';
 import { sharedConfig } from './wdio.shared.conf.ts';
-
-const appId = appEntry('android').packageName;
-
-// A cold start (the first launch after the emulator boots) can take far longer than a screen
-// change: the nightly once spent more than 10 s on it. Only the launch gets this long wait.
-const APP_LAUNCH_TIMEOUT = 45_000;
 
 /** Fails fast with a clear message instead of a long Appium timeout when no device is running. */
 function assertDeviceConnected(): void {
@@ -52,11 +44,5 @@ export const config: WebdriverIO.Config = {
     await ensureApp('android');
   },
 
-  // Every test starts from a fresh app: no cart, no signed-in user left over from another test.
-  // It starts once the app shows its first screen, so a slow launch is never blamed on a test.
-  beforeTest: async () => {
-    await browser.execute('mobile: clearApp', { appId });
-    await browser.execute('mobile: activateApp', { appId });
-    await catalogScreen.waitUntilShown(APP_LAUNCH_TIMEOUT);
-  },
+  beforeTest: startFreshApp,
 };
