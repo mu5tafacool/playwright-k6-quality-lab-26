@@ -299,6 +299,47 @@ jobs:
           path: mobile/reports/
           retention-days: 14
 
+  mobile-ios:
+    # The same specs on the iOS app. Simulators need macOS with Xcode. The runner version is pinned,
+    # because `macos-latest` would change Xcode and the simulators under us.
+    needs: setup
+    if: needs.setup.outputs.mobile == 'true'
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # Its own key: the Android job caches the same folder with only the Android app in it.
+      - uses: actions/cache@v6
+        with:
+          path: mobile/apps
+          key: mobile-app-ios-${{ hashFiles('mobile/app.config.json') }}
+      - run: npm run mobile:fetch-app -- ios
+
+      # Starts the simulator and compiles WebDriverAgent first, which takes minutes.
+      - name: iOS tests
+        run: npm run test:ios
+
+      - name: Add results to the job page
+        if: ${{ !cancelled() && hashFiles('mobile/reports/summary.md') != '' }}
+        run: cat mobile/reports/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      # Appium logs, plus a screenshot and UI tree (XML) for every failed test.
+      - name: Upload iOS reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: mobile-ios-reports
+          path: mobile/reports/
+          retention-days: 14
+
   perf-smoke:
     # Only the smoke script runs in CI; load and stress are run on demand, locally.
     needs: setup
@@ -336,7 +377,7 @@ jobs:
   ci-gate:
     # The one required check: red when any job failed or was cancelled. A job skipped by its path
     # filter is fine. A new job only needs adding here, never to the ruleset.
-    needs: [commitlint, setup, test, api-python, mobile, perf-smoke]
+    needs: [commitlint, setup, test, api-python, mobile, mobile-ios, perf-smoke]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -354,7 +395,7 @@ jobs:
   nightly-report:
     # One open issue while the nightly fails: created on the first red night, its text updated on
     # later red nights (an edit sends no notification), closed with a comment when green again.
-    needs: [setup, test, api-python, mobile, perf-smoke]
+    needs: [setup, test, api-python, mobile, mobile-ios, perf-smoke]
     if: ${{ !cancelled() && github.event_name == 'schedule' }}
     runs-on: ubuntu-latest
     timeout-minutes: 3

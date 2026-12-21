@@ -1,5 +1,5 @@
 // iOS: XCUITest driver on a simulator. macOS with Xcode only. The driver starts the simulator
-// itself. Pick another one by name: IOS_SIMULATOR="iPhone Air" npm run test:ios
+// itself. Pick another one by name or UDID: IOS_SIMULATOR="iPhone Air" npm run test:ios
 import './use-ios.ts';
 
 import { execFileSync } from 'node:child_process';
@@ -20,7 +20,7 @@ interface Simulator {
   udid: string;
 }
 
-/** The simulator with this name on the newest iOS version, or a clear message instead of a timeout. */
+/** The simulator with this name (on the newest iOS version) or UDID, or a clear message instead of a timeout. */
 function findSimulator(name: string): Simulator {
   let output: string;
   try {
@@ -35,7 +35,7 @@ function findSimulator(name: string): Simulator {
     .filter((runtime) => runtime.includes('.iOS-'))
     .sort((a, b) => b.localeCompare(a, 'en', { numeric: true }))
     .flatMap((runtime) => devices[runtime] ?? []);
-  const found = simulators.find((simulator) => simulator.name === name);
+  const found = simulators.find((simulator) => simulator.name === name || simulator.udid === name);
   if (!found) {
     const names = [...new Set(simulators.map((simulator) => simulator.name))].join(', ');
     throw new Error(`No simulator named "${name}". Set IOS_SIMULATOR to one of: ${names}`);
@@ -53,6 +53,10 @@ export const config: WebdriverIO.Config = {
       'appium:udid': findSimulator(process.env.IOS_SIMULATOR ?? DEFAULT_SIMULATOR).udid,
       'appium:app': appPath('ios'),
       'appium:wdaLaunchTimeout': FIRST_BUILD_TIMEOUT,
+      // A CI machine can need minutes for the first start of a simulator.
+      'appium:simulatorStartupTimeout': 300_000,
+      // Nobody watches the simulator window in CI.
+      'appium:isHeadless': Boolean(process.env.CI),
       'appium:newCommandTimeout': 120,
     },
   ],
