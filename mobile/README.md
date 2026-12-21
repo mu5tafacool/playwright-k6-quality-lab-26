@@ -197,12 +197,17 @@ not only against the tests:
 
 ## CI
 
-The `mobile` job runs on pull requests that change `mobile/`, `tags.json`, the lockfile or the
-workflow, on every push to `main` and every night. It is Android only for now:
-Ubuntu with KVM, an Android 14 (API 34) emulator from [android-emulator-runner](https://github.com/ReactiveCircus/android-emulator-runner),
-animations off. The emulator snapshot and the app file are cached, so only the first run is slow.
-The run summary is added to the job page. Logs, plus the screenshot and UI tree of every failed
-test, are uploaded as the `mobile-reports` artifact.
+Two jobs run the same specs on pull requests that change `mobile/`, `tags.json`, the lockfile or
+the workflow, on every push to `main` and every night. The required check `ci-gate` needs both.
+
+| Job          | Runner            | Device                                                                                                                                 |
+| ------------ | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `mobile`     | Ubuntu with KVM   | Android 14 (API 34) emulator from [android-emulator-runner](https://github.com/ReactiveCircus/android-emulator-runner), animations off |
+| `mobile-ios` | macOS 26 (pinned) | iPad mini simulator that comes with the runner's Xcode                                                                                 |
+
+The app files and the Android emulator snapshot are cached. Each job adds its run summary to the
+job page and uploads its logs, plus the screenshot and UI tree of every failed test, as
+`mobile-reports` or `mobile-ios-reports`.
 
 ## Updating
 
