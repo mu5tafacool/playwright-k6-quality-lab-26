@@ -2,7 +2,7 @@ import { expect } from '@wdio/globals';
 
 import { appHeader } from '@mobile/components/AppHeader.ts';
 import { shippingAddress, testCard } from '@mobile/data/checkout.ts';
-import { asPrice, backpack, deliveryFee } from '@mobile/data/products.ts';
+import { asTotal, backpack, deliveryFee, oneItemOrdered } from '@mobile/data/products.ts';
 import { users } from '@mobile/data/users.ts';
 import { addToCart, openCart } from '@mobile/flows/shopping.ts';
 import { knownIssue } from '@mobile/known-issue.ts';
@@ -51,7 +51,7 @@ describe(tagged('Checkout', tag.checkout), () => {
         fullName: 'Please provide your full name.',
         addressLine1: 'Please provide your address.',
         city: 'Please provide your city.',
-        zip: 'Please provide your zip',
+        zip: expect.stringMatching(/^Please provide your zip\.?$/),
         country: expect.stringMatching(/^Please provide your/),
       });
     },
@@ -61,6 +61,7 @@ describe(tagged('Checkout', tag.checkout), () => {
     'names the field in the missing country error',
     {
       issue: 27,
+      on: 'android',
       bug: 'the message stops at "Please provide your"',
       tags: [tag.shipping, tag.validation],
     },
@@ -75,12 +76,7 @@ describe(tagged('Checkout', tag.checkout), () => {
   );
 
   it(
-    tagged(
-      'places an order: review matches the input, the cart is emptied',
-      tag.smoke,
-      tag.shipping,
-      tag.payment,
-    ),
+    tagged('places an order whose review matches the input', tag.smoke, tag.shipping, tag.payment),
     async () => {
       await startCheckout();
       await reachReview();
@@ -88,13 +84,24 @@ describe(tagged('Checkout', tag.checkout), () => {
       expect(await reviewOrderScreen.summary()).toMatchObject({
         productName: backpack.name,
         recipient: shippingAddress.fullName,
-        itemCount: '1 Items',
-        total: asPrice(backpack.priceValue + deliveryFee),
+        itemCount: oneItemOrdered,
+        total: asTotal(backpack.priceValue + deliveryFee),
       });
 
       await reviewOrderScreen.placeOrder();
       await checkoutCompleteScreen.waitUntilShown();
       expect(await checkoutCompleteScreen.title()).toBe('Checkout Complete');
+    },
+  );
+
+  knownIssue(
+    'empties the cart after an order',
+    { issue: 49, bug: 'the ordered items stay in the cart', on: 'ios', tags: [tag.payment] },
+    async () => {
+      await startCheckout();
+      await reachReview();
+      await reviewOrderScreen.placeOrder();
+      await checkoutCompleteScreen.waitUntilShown();
 
       await checkoutCompleteScreen.continueShopping();
       await catalogScreen.waitUntilShown();

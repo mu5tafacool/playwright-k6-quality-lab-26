@@ -1,7 +1,7 @@
 import { expect } from '@wdio/globals';
 
 import { appHeader } from '@mobile/components/AppHeader.ts';
-import { asPrice, backpack } from '@mobile/data/products.ts';
+import { asTotal, backpack } from '@mobile/data/products.ts';
 import { addToCart, openCart } from '@mobile/flows/shopping.ts';
 import { cartScreen } from '@mobile/screens/CartScreen.ts';
 import { tag, tagged } from '@mobile/tags.ts';
@@ -15,7 +15,7 @@ describe(tagged('Cart', tag.cart), () => {
     await openCart();
     expect(await cartScreen.itemNames()).toEqual([backpack.name]);
     expect(await cartScreen.itemCount()).toBe('2 Items');
-    expect(await cartScreen.total()).toBe(asPrice(backpack.priceValue * 2));
+    expect(await cartScreen.total()).toBe(asTotal(backpack.priceValue * 2));
   });
 
   it('shows the empty state after the last item is removed', async () => {

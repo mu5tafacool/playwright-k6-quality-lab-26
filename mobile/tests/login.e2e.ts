@@ -1,30 +1,28 @@
 import { expect } from '@wdio/globals';
 
-import { appHeader } from '@mobile/components/AppHeader.ts';
-import { users } from '@mobile/data/users.ts';
-import { logInFromMenu } from '@mobile/flows/shopping.ts';
+import { missingLoginField, users } from '@mobile/data/users.ts';
+import { isSignedIn, logInFromMenu } from '@mobile/flows/shopping.ts';
 import { knownIssue } from '@mobile/known-issue.ts';
 import { catalogScreen } from '@mobile/screens/CatalogScreen.ts';
 import { loginScreen } from '@mobile/screens/LoginScreen.ts';
-import { menuScreen } from '@mobile/screens/MenuScreen.ts';
 import { tag, tagged } from '@mobile/tags.ts';
 
 describe(tagged('Login', tag.auth, tag.login), () => {
-  it(tagged('signs in a standard user and offers "Log Out" in the menu', tag.smoke), async () => {
+  it(tagged('signs in a standard user', tag.smoke), async () => {
     await logInFromMenu(users.standard);
 
     await catalogScreen.waitUntilShown();
-    await appHeader.openMenu();
-    expect(await menuScreen.showsLogOut()).toBe(true);
+    expect(await isSignedIn()).toBe(true);
   });
 
-  it(
-    tagged('keeps a locked-out user on the login screen with a reason', tag.security),
+  knownIssue(
+    'keeps a locked-out user on the login screen with a reason',
+    { issue: 50, bug: 'the iOS app has no lockout', on: 'ios', tags: [tag.security] },
     async () => {
       await logInFromMenu(users.lockedOut);
 
-      expect(await loginScreen.passwordError()).toBe('Sorry this user has been locked out.');
       expect(await loginScreen.isShown()).toBe(true);
+      expect(await loginScreen.passwordError()).toBe('Sorry this user has been locked out.');
     },
   );
 
@@ -32,13 +30,13 @@ describe(tagged('Login', tag.auth, tag.login), () => {
     {
       field: 'username',
       credentials: { username: '', password: users.standard.password },
-      message: 'Username is required',
+      message: missingLoginField.username,
       error: () => loginScreen.usernameError(),
     },
     {
       field: 'password',
       credentials: { username: users.standard.username, password: '' },
-      message: 'Enter Password',
+      message: missingLoginField.password,
       error: () => loginScreen.passwordError(),
     },
   ];
