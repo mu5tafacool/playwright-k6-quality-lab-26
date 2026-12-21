@@ -14,6 +14,18 @@ export const resourceId = (name: string): string => `id=${androidPackage}:id/${n
 /** iOS predicate, for elements the app gives no accessibility id. Runs natively, unlike XPath. */
 export const iosPredicate = (predicate: string): string => `-ios predicate string:${predicate}`;
 
+/** iOS button by name. The text inside a button often has the same name, so the type matters. */
+export const iosButton = (name: string): string =>
+  iosPredicate(`type == "XCUIElementTypeButton" AND name == "${name}"`);
+
+/** iOS text field, by the example text it shows while empty; the app gives its fields no id. */
+export const placeholder = (text: string): string => iosPredicate(`placeholderValue == "${text}"`);
+
+/** iOS product name: a text without an id, found by the brand it starts with. */
+export const iosProductName = iosPredicate(
+  'type == "XCUIElementTypeStaticText" AND name BEGINSWITH "Sauce Labs"',
+);
+
 /** The scrollable area of the screen's content (the app's side menu has its own, ignored here). */
 export const scrollableArea = (): string =>
   byPlatform({

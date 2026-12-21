@@ -48,7 +48,7 @@ bug, each linked to its issue.
 - **The same API tested in Python too**: pytest with pydantic contract checks, ruff and strict
   mypy ([api-python](api-python/README.md))
 - **Native mobile tests** with Appium and WebdriverIO: screen objects, a pinned app checked by
-  SHA-256, a fresh app per test. Android runs in CI; iOS runs locally, catalog first ([mobile](mobile/README.md))
+  SHA-256, a fresh app per test. Android runs in CI, iOS runs locally ([mobile](mobile/README.md))
 - **Negative and security-minded API checks**: cross-user access, token handling, no user
   enumeration on login
 - **Known app bugs documented as tests** (`test.fail()`, `xfail`, `knownIssue()`): they fail
@@ -410,7 +410,7 @@ from other people never run it.
 - [x] `tools/`: failure triage with rules in CI and an optional Claude second opinion
 - [x] Python pytest API suite ([api-python](api-python/README.md))
 - [x] Appium mobile tests on the Sauce Labs demo app ([mobile](mobile/README.md))
-- [ ] iOS run of the same mobile suite (XCUITest): catalog done; login, cart, checkout and CI next
+- [ ] iOS run of the same mobile suite (XCUITest): all specs run locally, CI next
 
 ## Author
 
