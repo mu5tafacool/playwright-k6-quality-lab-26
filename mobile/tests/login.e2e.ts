@@ -17,7 +17,7 @@ describe(tagged('Login', tag.auth, tag.login), () => {
 
   knownIssue(
     'keeps a locked-out user on the login screen with a reason',
-    { issue: 50, bug: 'a locked-out user can sign in', on: 'ios', tags: [tag.security] },
+    { issue: 50, bug: 'the iOS app has no lockout', on: 'ios', tags: [tag.security] },
     async () => {
       await logInFromMenu(users.lockedOut);
 
