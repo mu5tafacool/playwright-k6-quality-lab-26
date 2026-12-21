@@ -1,18 +1,26 @@
 // Checkout step 1: shipping address.
+import { validationAlert } from '../../components/ValidationAlert.ts';
 import type { Address } from '../../data/checkout.ts';
-import { a11y, resourceId } from '../../selectors.ts';
+import { byPlatform, isIOS } from '../../platform.ts';
+import { a11y, iosButton, placeholder, resourceId } from '../../selectors.ts';
 import { BaseScreen } from '../BaseScreen.ts';
 
 const locators = {
-  fullName: resourceId('fullNameET'),
-  addressLine1: resourceId('address1ET'),
-  city: resourceId('cityET'),
-  zip: resourceId('zipET'),
-  country: resourceId('countryET'),
-  submit: a11y('Saves user info for checkout'),
+  fullName: byPlatform({ android: resourceId('fullNameET'), ios: placeholder('Rebecca Winter') }),
+  addressLine1: byPlatform({
+    android: resourceId('address1ET'),
+    ios: placeholder('Mandorley 112'),
+  }),
+  city: byPlatform({ android: resourceId('cityET'), ios: placeholder('Truro') }),
+  zip: byPlatform({ android: resourceId('zipET'), ios: placeholder('89750') }),
+  country: byPlatform({ android: resourceId('countryET'), ios: placeholder('United Kingdom') }),
+  submit: byPlatform({
+    android: a11y('Saves user info for checkout'),
+    ios: iosButton('To Payment'),
+  }),
 };
 
-/** The message shown under each required field when it is left empty. */
+/** Android: the message shown under each required field when it is left empty. */
 const requiredFieldErrors = {
   fullName: resourceId('fullNameErrorTV'),
   addressLine1: resourceId('address1ErrorTV'),
@@ -24,7 +32,10 @@ const requiredFieldErrors = {
 export type RequiredAddressField = keyof typeof requiredFieldErrors;
 
 class ShippingAddressScreen extends BaseScreen {
-  protected readonly trait = locators.fullName;
+  protected readonly trait = byPlatform({
+    android: locators.fullName,
+    ios: a11y('ShippingAddress-screen'),
+  });
 
   async enter(address: Address): Promise<void> {
     await this.fill(locators.fullName, address.fullName);
@@ -38,11 +49,23 @@ class ShippingAddressScreen extends BaseScreen {
     await this.tap(locators.submit);
   }
 
-  /** The validation message of every required field, scrolling to each one if needed. */
+  /**
+   * The validation message of every required field, after an empty form was submitted.
+   * Android shows all of them at once. iOS shows the first one only, so each field is filled in
+   * after its message is read, until the last one has complained.
+   */
   async requiredFieldErrors(): Promise<Record<RequiredAddressField, string>> {
     const errors = {} as Record<RequiredAddressField, string>;
     for (const [field, locator] of Object.entries(requiredFieldErrors)) {
-      errors[field as RequiredAddressField] = await this.textOf(locator);
+      const name = field as RequiredAddressField;
+      if (!isIOS) {
+        errors[name] = await this.textOf(locator);
+        continue;
+      }
+      errors[name] = await validationAlert.readAndClose();
+      if (name === 'country') break;
+      await this.fill(locators[name], '1');
+      await this.submit();
     }
     return errors;
   }

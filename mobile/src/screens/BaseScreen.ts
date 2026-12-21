@@ -1,8 +1,9 @@
 // Shared behaviour for every screen object. Screens describe what a user can do; this class holds
 // the "how" (waiting, scrolling, typing, reading text), so a fix here fixes every screen at once.
-import { $, $$ } from '@wdio/globals';
+import { $, $$, browser } from '@wdio/globals';
 
-import { scrollableArea } from '../selectors.ts';
+import { isIOS } from '../platform.ts';
+import { iosPredicate, scrollableArea } from '../selectors.ts';
 
 export abstract class BaseScreen {
   /**
@@ -32,6 +33,7 @@ export abstract class BaseScreen {
     const field = await this.inView(locator);
     await field.clearValue();
     await field.setValue(value);
+    if (isIOS) await this.closeKeyboard();
   }
 
   /**
@@ -56,6 +58,31 @@ export abstract class BaseScreen {
   /** Texts of all matching elements on the visible part of the screen; empty when none. */
   protected async textsOf(locator: string): Promise<string[]> {
     return $$(locator).map((element) => element.getText());
+  }
+
+  /** iOS: the visible texts that follow a label, in reading order, for values that have no id. */
+  protected async textsAfter(label: string): Promise<string[]> {
+    const texts = await this.textsOf(
+      iosPredicate('type == "XCUIElementTypeStaticText" AND visible == 1'),
+    );
+    const index = texts.indexOf(label);
+    if (index === -1) throw new Error(`"${label}" is not on screen. Visible: ${texts.join(', ')}`);
+    return texts.slice(index + 1);
+  }
+
+  /**
+   * The iOS keyboard stays open and covers the button at the bottom; a tap there would hit a key
+   * instead, without any error. Only the iPad keyboard has a key that closes it.
+   */
+  private async closeKeyboard(): Promise<void> {
+    try {
+      await browser.execute('mobile: hideKeyboard');
+    } catch (cause) {
+      throw new Error(
+        'This app cannot close the iPhone keyboard. Run specs that type on an iPad simulator.',
+        { cause },
+      );
+    }
   }
 
   /**

@@ -11,5 +11,9 @@ export const backpack = {
 /** Flat delivery fee the app adds at review time. */
 export const deliveryFee = 5.99;
 
-/** Formats a number the way the app shows prices: "$ 59.98". */
-export const asPrice = (value: number): string => `$ ${value.toFixed(2)}`;
+/** Formats a total the way the app shows it: "$ 59.98" on Android, "$59.98" on iOS. */
+export const asTotal = (value: number): string =>
+  `${byPlatform({ android: '$ ', ios: '$' })}${value.toFixed(2)}`;
+
+/** The item count on the review screen when one product is ordered. */
+export const oneItemOrdered = byPlatform({ android: '1 Items', ios: '1item' });

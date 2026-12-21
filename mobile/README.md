@@ -4,21 +4,20 @@ Native Android and iOS tests for the Sauce Labs My Demo App
 ([Android](https://github.com/saucelabs/my-demo-app-android),
 [iOS](https://github.com/saucelabs/my-demo-app-ios)), an open-source demo shop made for test
 automation practice. The suite uses **Appium** (UiAutomator2 and XCUITest drivers) through
-**WebdriverIO** with Mocha, in TypeScript. Android runs every spec; iOS runs the catalog spec so
-far, and the other screens follow.
+**WebdriverIO** with Mocha, in TypeScript. Both platforms run the same specs.
 
 It follows the same design as the Playwright suite in the repo root: specs describe behaviour,
 screen objects hold the locators, and lint enforces the layers.
 
 ## What it covers
 
-| Spec              | Behaviour                                                                   |
-| ----------------- | --------------------------------------------------------------------------- |
-| `catalog.e2e.ts`  | Catalog lists products; product page shows the same name and price          |
-| `cart.e2e.ts`     | Quantity and total price in the cart; empty state after removing an item    |
-| `login.e2e.ts`    | Standard and locked-out users; required-field errors (data-driven)          |
-| `checkout.e2e.ts` | Address validation; full order: review matches input, cart is emptied after |
-| Known issues (3)  | App bugs kept as tests with `knownIssue()` (see below)                      |
+| Spec              | Behaviour                                                                 |
+| ----------------- | ------------------------------------------------------------------------- |
+| `catalog.e2e.ts`  | Catalog lists products; product page shows the same name and price        |
+| `cart.e2e.ts`     | Quantity and total price in the cart; empty state after removing an item  |
+| `login.e2e.ts`    | Standard and locked-out users; required-field errors (data-driven)        |
+| `checkout.e2e.ts` | Address validation; full order: review matches input; cart after an order |
+| Known issues (5)  | App bugs kept as tests with `knownIssue()` (see below)                    |
 
 ## Setup (once)
 
@@ -75,8 +74,10 @@ Select Android tests with the repo's `qa` command (see the root README, "Running
 - Tags sit at the end of each title (`Cart @cart`, `adds a product ... @smoke`), built with
   `tagged()` from `src/tags.ts` and the shared `tags.json`; `--tag` becomes `--mochaOpts.grep`.
 - With more than one device, choose one: `ANDROID_SERIAL=emulator-5554 npm run test:mobile`.
-- iOS uses the iPhone 17 simulator; choose another by name:
-  `IOS_SIMULATOR="iPhone Air" npm run test:ios`. Filters go to WebdriverIO directly:
+- iOS uses the iPad mini simulator, because the app cannot close the iPhone keyboard
+  ([#51](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/51)). Specs that
+  type nothing also run on an iPhone: `IOS_SIMULATOR="iPhone 17" npm run test:ios -- --spec cart`.
+  Filters go to WebdriverIO directly:
   `npm run test:ios -- --spec catalog --mochaOpts.grep @smoke`.
 - Tags are written with `tagged()` and `tag.x` only; lint rejects a raw `'@smoke'` string.
 - Appium and WebdriverIO logs go to `mobile/reports/logs/`.
@@ -167,6 +168,7 @@ App bugs found by the suite stay as tests, marked with `knownIssue()`. It is the
 
 - the test passes while the bug still makes its assertion fail;
 - any other error (crash, missing element) still fails the test;
+- a bug that only one app has names it (`on: 'ios'`); the other platform runs a normal test;
 - once the app is fixed the test fails with "Known issue no longer reproduces", so the marker is
   removed and the test becomes a normal check.
 
@@ -174,11 +176,13 @@ Every `knownIssue()` names its GitHub issue and gets the `@known_issue` tag, so
 `--skip-tag known_issue` leaves them out. The issues were checked against the app's source code,
 not only against the tests:
 
-| Test                                           | What the app does                      | Kind                                                                    | Issue                                                                        |
-| ---------------------------------------------- | -------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `names the field in the missing country error` | Message stops at "Please provide your" | Bug: the text is cut off in the app's layout file                       | [#27](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/27) |
-| `rejects a wrong password`                     | Any password signs in an existing user | Demo limitation: the app never checks passwords; critical in a real app | [#28](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/28) |
-| `masks the card number on the review screen`   | The full card number is shown          | Security gap: PCI DSS allows at most the last 4 digits                  | [#29](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/29) |
+| Test                                                        | App     | What the app does                      | Kind                                                                    | Issue                                                                        |
+| ----------------------------------------------------------- | ------- | -------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `names the field in the missing country error`              | Android | Message stops at "Please provide your" | Bug: the text is cut off in the app's layout file                       | [#27](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/27) |
+| `rejects a wrong password`                                  | Both    | Any password signs in an existing user | Demo limitation: the app never checks passwords; critical in a real app | [#28](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/28) |
+| `masks the card number on the review screen`                | Both    | The full card number is shown          | Security gap: PCI DSS allows at most the last 4 digits                  | [#29](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/29) |
+| `empties the cart after an order`                           | iOS     | The ordered items stay in the cart     | Bug: a customer can order the same items twice                          | [#49](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/49) |
+| `keeps a locked-out user on the login screen with a reason` | iOS     | The user Android locks out can sign in | Platform gap: the iOS app has no lockout at all                         | [#50](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/50) |
 
 ## Rules enforced by lint
 
@@ -208,5 +212,3 @@ test, are uploaded as the `mobile-reports` artifact.
   The CI cache key is the hash of this file, so CI downloads the new app by itself.
 - **Appium, driver, WebdriverIO:** Dependabot groups them (`appium`, `webdriverio`) into one PR
   each, so related packages move together and a failing update is one revert.
-- **Next spec on iOS:** add the iOS locators to its screens with `byPlatform()`, then add the spec
-  to `specs` in `wdio.ios.conf.ts`.
