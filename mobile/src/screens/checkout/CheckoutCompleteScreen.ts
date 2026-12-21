@@ -1,10 +1,14 @@
 // Checkout step 4: the order confirmation.
+import { byPlatform } from '../../platform.ts';
 import { a11y, resourceId } from '../../selectors.ts';
 import { BaseScreen } from '../BaseScreen.ts';
 
 const locators = {
-  title: resourceId('completeTV'),
-  continueShopping: a11y('Tap to open catalog'),
+  title: byPlatform({ android: resourceId('completeTV'), ios: a11y('Checkout Complete') }),
+  continueShopping: byPlatform({
+    android: a11y('Tap to open catalog'),
+    ios: a11y('ContinueShopping'),
+  }),
 };
 
 class CheckoutCompleteScreen extends BaseScreen {

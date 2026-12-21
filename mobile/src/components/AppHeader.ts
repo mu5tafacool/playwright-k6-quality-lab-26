@@ -1,12 +1,19 @@
-// The header shown on every screen: side menu, cart button and cart badge.
+// Shown on every screen: menu, cart button and cart badge. A header on Android, a tab bar on iOS.
 import { $ } from '@wdio/globals';
 
-import { a11y, resourceId } from '../selectors.ts';
+import { byPlatform } from '../platform.ts';
+import { a11y, iosPredicate, resourceId } from '../selectors.ts';
 
 const locators = {
-  menuButton: a11y('View menu'),
-  cartButton: a11y('View cart'),
-  cartBadge: resourceId('cartTV'),
+  menuButton: byPlatform({ android: a11y('View menu'), ios: a11y('More-tab-item') }),
+  cartButton: byPlatform({ android: a11y('View cart'), ios: a11y('Cart-tab-item') }),
+  cartBadge: byPlatform({
+    android: resourceId('cartTV'),
+    // The badge has no id. It is the only number iOS reports as not visible (its tab covers it).
+    ios: iosPredicate(
+      'type == "XCUIElementTypeStaticText" AND name MATCHES "[0-9]+" AND visible == 0',
+    ),
+  }),
 };
 
 export const appHeader = {

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 import { reportHooks } from './report.ts';
 
-export const mobileRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const mobileRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const reportsDir = join(mobileRoot, 'reports');
 
 // npm workspaces install the Appium drivers in the repo root's node_modules, and Appium looks for
