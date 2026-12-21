@@ -1,15 +1,22 @@
 // "My Cart": the items, the total and the way to checkout. Shows an empty state when there are none.
-import { a11y, resourceId } from '../selectors.ts';
+import { byPlatform, isIOS } from '../platform.ts';
+import { a11y, iosButton, iosProductName, resourceId } from '../selectors.ts';
 import { BaseScreen } from './BaseScreen.ts';
 
 const locators = {
-  content: resourceId('cartCL'),
-  itemNames: resourceId('titleTV'),
+  content: byPlatform({ android: resourceId('cartCL'), ios: a11y('Cart-screen') }),
+  itemNames: byPlatform({ android: resourceId('titleTV'), ios: iosProductName }),
   itemCount: resourceId('itemsTV'),
   total: resourceId('totalPriceTV'),
-  removeItem: a11y('Removes product from cart'),
-  proceedToCheckout: a11y('Confirms products for checkout'),
-  emptyTitle: resourceId('noItemTitleTV'),
+  removeItem: byPlatform({
+    android: a11y('Removes product from cart'),
+    ios: iosButton('Remove Item'),
+  }),
+  proceedToCheckout: byPlatform({
+    android: a11y('Confirms products for checkout'),
+    ios: a11y('ProceedToCheckout'),
+  }),
+  emptyTitle: byPlatform({ android: resourceId('noItemTitleTV'), ios: a11y('No Items') }),
 };
 
 class CartScreen extends BaseScreen {
@@ -21,10 +28,12 @@ class CartScreen extends BaseScreen {
 
   /** The summary line, e.g. "2 Items". */
   async itemCount(): Promise<string> {
+    if (isIOS) return (await this.textsAfter('Total:'))[0] ?? '';
     return this.textOf(locators.itemCount);
   }
 
   async total(): Promise<string> {
+    if (isIOS) return (await this.textsAfter('Total:'))[1] ?? '';
     return this.textOf(locators.total);
   }
 

@@ -1,6 +1,6 @@
 // Product detail: name, price, quantity and "Add to cart".
 import { byPlatform } from '../platform.ts';
-import { a11y, iosPredicate, resourceId } from '../selectors.ts';
+import { a11y, iosProductName, resourceId } from '../selectors.ts';
 import { BaseScreen } from './BaseScreen.ts';
 
 const locators = {
@@ -16,10 +16,9 @@ const locators = {
     android: resourceId('productTV'),
     ios: a11y('ProductDetails-screen'),
   }),
-  // The iOS app gives the name no id, so it is found by the brand it starts with.
   name: byPlatform({
     android: resourceId('productTV'),
-    ios: iosPredicate('type == "XCUIElementTypeStaticText" AND name BEGINSWITH "Sauce Labs"'),
+    ios: iosProductName,
   }),
   price: byPlatform({ android: resourceId('priceTV'), ios: a11y('Price') }),
 };

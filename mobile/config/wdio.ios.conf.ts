@@ -3,15 +3,17 @@
 import './use-ios.ts';
 
 import { execFileSync } from 'node:child_process';
-import { join } from 'node:path';
 
 import { appPath, ensureApp } from '../src/app-files.ts';
 import { startFreshApp } from '../src/flows/app.ts';
-import { mobileRoot, sharedConfig } from './wdio.shared.conf.ts';
+import { sharedConfig } from './wdio.shared.conf.ts';
 
 // The first run compiles WebDriverAgent (the helper app that taps and reads the screen) with
 // Xcode, which takes minutes. Later runs reuse the build and start in seconds.
 const FIRST_BUILD_TIMEOUT = 600_000;
+
+// An iPad, because this app cannot close the iPhone keyboard, which then covers the submit buttons.
+const DEFAULT_SIMULATOR = 'iPad mini (A17 Pro)';
 
 interface Simulator {
   name: string;
@@ -43,14 +45,12 @@ function findSimulator(name: string): Simulator {
 
 export const config: WebdriverIO.Config = {
   ...sharedConfig,
-  // Screens are ported one by one; add a spec here once its screens know iOS.
-  specs: [join(mobileRoot, 'tests/catalog.e2e.ts')],
   connectionRetryTimeout: FIRST_BUILD_TIMEOUT,
   capabilities: [
     {
       platformName: 'iOS',
       'appium:automationName': 'XCUITest',
-      'appium:udid': findSimulator(process.env.IOS_SIMULATOR ?? 'iPhone 17').udid,
+      'appium:udid': findSimulator(process.env.IOS_SIMULATOR ?? DEFAULT_SIMULATOR).udid,
       'appium:app': appPath('ios'),
       'appium:wdaLaunchTimeout': FIRST_BUILD_TIMEOUT,
       'appium:newCommandTimeout': 120,
