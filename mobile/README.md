@@ -182,7 +182,7 @@ not only against the tests:
 | `rejects a wrong password`                                  | Both    | Any password signs in an existing user | Demo limitation: the app never checks passwords; critical in a real app | [#28](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/28) |
 | `masks the card number on the review screen`                | Both    | The full card number is shown          | Security gap: PCI DSS allows at most the last 4 digits                  | [#29](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/29) |
 | `empties the cart after an order`                           | iOS     | The ordered items stay in the cart     | Bug: a customer can order the same items twice                          | [#49](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/49) |
-| `keeps a locked-out user on the login screen with a reason` | iOS     | A locked-out user can sign in          | Security gap: the lock has no effect                                    | [#50](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/50) |
+| `keeps a locked-out user on the login screen with a reason` | iOS     | The user Android locks out can sign in | Platform gap: the iOS app has no lockout at all                         | [#50](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/50) |
 
 ## Rules enforced by lint
 
