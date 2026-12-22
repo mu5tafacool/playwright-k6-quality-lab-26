@@ -16,6 +16,9 @@ const FIRST_BUILD_TIMEOUT = 600_000;
 // An iPad, because this app cannot close the iPhone keyboard, which then covers the submit buttons.
 const DEFAULT_SIMULATOR = 'iPad mini (A17 Pro)';
 
+// The iOS version CI tests on. Raise it together with the runner image of the mobile-ios job.
+const TESTED_IOS = 'iOS-26-';
+
 /**
  * CI sets WDA_BUILD_DIR and caches the WebDriverAgent build in it: a build found there is used as
  * it is, without compiling. Unset, Xcode keeps the build in its own folder and updates it.
@@ -35,7 +38,10 @@ interface Simulator {
   udid: string;
 }
 
-/** The simulator with this name (on the newest iOS version) or UDID, or a clear message instead of a timeout. */
+/**
+ * The simulator with this name or UDID, or a clear message instead of a timeout. A name can exist
+ * on several iOS versions: the tested one wins, so a laptop runs what CI runs, then the newest.
+ */
 function findSimulator(name: string): Simulator {
   let output: string;
   try {
@@ -48,7 +54,11 @@ function findSimulator(name: string): Simulator {
   const { devices } = JSON.parse(output) as { devices: Record<string, Simulator[]> };
   const simulators = Object.keys(devices)
     .filter((runtime) => runtime.includes('.iOS-'))
-    .sort((a, b) => b.localeCompare(a, 'en', { numeric: true }))
+    .sort(
+      (a, b) =>
+        Number(b.includes(TESTED_IOS)) - Number(a.includes(TESTED_IOS)) ||
+        b.localeCompare(a, 'en', { numeric: true }),
+    )
     .flatMap((runtime) => devices[runtime] ?? []);
   const found = simulators.find((simulator) => simulator.name === name || simulator.udid === name);
   if (!found) {

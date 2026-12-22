@@ -77,6 +77,8 @@ Select Android tests with the repo's `qa` command (see the root README, "Running
 - iOS uses the iPad mini simulator, because the app cannot close the iPhone keyboard
   ([#51](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/51)). Specs that
   type nothing also run on an iPhone: `IOS_SIMULATOR="iPhone 17" npm run test:ios -- --spec cart`.
+  With several iOS versions installed, iOS 26 is used, the version CI tests on; to run on another
+  one, set `IOS_SIMULATOR` to the simulator's UDID (`xcrun simctl list devices`).
   Filters go to WebdriverIO directly:
   `npm run test:ios -- --spec catalog --mochaOpts.grep @smoke`.
 - Tags are written with `tagged()` and `tag.x` only; lint rejects a raw `'@smoke'` string.
