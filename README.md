@@ -276,10 +276,10 @@ job page.
   Playwright suite) always runs; pytest, Android and k6 run when their folders, `tags.json`,
   `docker-compose.yml` or the workflow change. A filter on the job, not on the workflow, matters:
   a check that never starts would block the merge.
-- **One required check gates every job.** `ci-gate` waits for all jobs and turns red if any of
-  them failed or was cancelled; a job skipped by its filter counts as fine. The ruleset asks only
-  for `ci-gate`, so a broken Android or k6 run blocks the merge too, and a new job is added in
-  the workflow alone.
+- **One required check gates every job.** `ci-gate` waits for all jobs and is green only if
+  each one passed or was skipped by its filter; a job that never got a runner blocks the merge.
+  The ruleset asks only for `ci-gate`, so a broken Android or k6 run blocks the merge
+  too, and a new job is added in the workflow alone.
 - **Dependencies stay current through tested PRs.** Dependabot opens weekly update PRs; a new
   Playwright (and Chrome) only lands after the full suite passed on it and a code owner approved.
 - **Releases mark finished milestones.** A version is tagged on `main` after a green nightly
@@ -372,9 +372,10 @@ Rules are checked by tools, so they hold no matter who (or which AI assistant) w
 | Mobile types are checked (when `mobile/` changes)            | husky pre-commit hook                  |
 | Nothing reaches `main` without a green pull request          | GitHub ruleset and required checks     |
 
-The ruleset on `main` asks for a pull request, one approval from a code owner and two green
-required check: `ci-gate`, which is green only when every job that ran passed. The branch
-must also be up to date with `main` before it merges, so checks always run on the code that lands.
+The ruleset on `main` asks for a pull request, one approval from a code owner and one green
+required check: `ci-gate`, which is green only when every job passed or was skipped by its
+filter. The branch must also be up to date with `main` before it merges, so checks always run on
+the code that lands.
 
 Rules that need judgement (reuse before adding a method, one behaviour per test, locator
 priority) are written down in [CLAUDE.md](CLAUDE.md) and in the

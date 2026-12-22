@@ -389,8 +389,9 @@ jobs:
           retention-days: 14
 
   ci-gate:
-    # The one required check: red when any job failed or was cancelled. A job skipped by its path
-    # filter is fine. A new job only needs adding here, never to the ruleset.
+    # The one required check: green only when every job succeeded or was skipped by its path filter.
+    # It lists the good results, not the bad ones: GitHub also sends undocumented results, such as
+    # "abandoned" when no runner was free. A new job only needs adding here, never to the ruleset.
     needs: [commitlint, setup, test, api-python, mobile, mobile-ios, perf-smoke]
     if: ${{ always() }}
     runs-on: ubuntu-latest
@@ -400,15 +401,16 @@ jobs:
           RESULTS: ${{ toJSON(needs) }}
         run: |
           echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
-          failed=$(echo "$RESULTS" | jq -r '[to_entries[] | select(.value.result == "failure" or .value.result == "cancelled") | .key] | join(", ")')
+          failed=$(echo "$RESULTS" | jq -r '[to_entries[] | select(.value.result | IN("success", "skipped") | not) | "\(.key) (\(.value.result))"] | join(", ")')
           if [ -n "$failed" ]; then
-            echo "::error::Failed or cancelled: $failed"
+            echo "::error::Did not pass: $failed"
             exit 1
           fi
 
   nightly-report:
     # One open issue while the nightly fails: created on the first red night, its text updated on
     # later red nights (an edit sends no notification), closed with a comment when green again.
+    # A job that never ran counts as red, by the same rule as ci-gate.
     needs: [setup, test, api-python, mobile, mobile-ios, perf-smoke]
     if: ${{ !cancelled() && github.event_name == 'schedule' }}
     runs-on: ubuntu-latest
@@ -418,17 +420,16 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      FAILED: ${{ contains(needs.*.result, 'failure') }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       APP_IMAGE: ${{ needs.setup.outputs.app-image }}
       RESULTS: ${{ toJSON(needs) }}
     steps:
       - run: |
           issue=$(gh issue list --label nightly-failure --state open --json number --jq '.[0].number // empty')
-          failed=$(echo "$RESULTS" | jq -r '[to_entries[] | select(.value.result == "failure") | "`\(.key)`"] | join(", ")')
+          failed=$(echo "$RESULTS" | jq -r '[to_entries[] | select(.value.result | IN("success", "skipped") | not) | "`\(.key)` (\(.value.result))"] | join(", ")')
           body=$(printf 'The nightly run fails.\n\n- Failed jobs: %s\n- Last failing run: %s\n- QuickPizza image: `%s`\n- Date: %s\n\nOpen the run, fix the cause, and this issue closes itself on the next green night.' \
             "$failed" "$RUN_URL" "$APP_IMAGE" "$(date -u +%F)")
-          if [ "$FAILED" = true ]; then
+          if [ -n "$failed" ]; then
             if [ -n "$issue" ]; then
               gh issue edit "$issue" --body "$body"
             else
