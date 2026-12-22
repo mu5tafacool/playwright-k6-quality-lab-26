@@ -3,7 +3,7 @@
 import { $, $$, browser } from '@wdio/globals';
 
 import { isIOS } from '../platform.ts';
-import { iosPredicate, scrollableArea } from '../selectors.ts';
+import { a11y, iosPredicate, scrollableArea } from '../selectors.ts';
 
 export abstract class BaseScreen {
   /**
@@ -75,6 +75,7 @@ export abstract class BaseScreen {
    * instead, without any error. Only the iPad keyboard has a key that closes it.
    */
   private async closeKeyboard(): Promise<void> {
+    await this.closeNumberPad();
     try {
       await browser.execute('mobile: hideKeyboard');
     } catch (cause) {
@@ -83,6 +84,19 @@ export abstract class BaseScreen {
         { cause },
       );
     }
+  }
+
+  /**
+   * For numbers the iPad can show a small pad in a popover instead of the keyboard, without a key
+   * that closes it. While it is open, iOS reports everything behind it as not visible. Like a user,
+   * tap outside it: at the left edge, where neither the popover nor a field reaches.
+   */
+  private async closeNumberPad(): Promise<void> {
+    const popover = await $(a11y('PopoverDismissRegion'));
+    if (!(await popover.isExisting())) return;
+    // A tap on the screen, not on the element: iOS can swap the pad for the keyboard at any moment.
+    await browser.execute('mobile: tap', { x: 5, y: 500 });
+    await popover.waitForExist({ reverse: true });
   }
 
   /**
