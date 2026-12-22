@@ -302,10 +302,15 @@ jobs:
   mobile-ios:
     # The same specs on the iOS app. Simulators need macOS with Xcode. The runner version is pinned,
     # because `macos-latest` would change Xcode and the simulators under us.
+    # macOS runners are slow and can queue for minutes, so a pull request runs only the smoke
+    # tests here (Android runs them all); main and the nightly run every test.
     needs: setup
     if: needs.setup.outputs.mobile == 'true'
     runs-on: macos-26
     timeout-minutes: 40
+    env:
+      # Read by wdio.ios.conf.ts: where the compiled WebDriverAgent lives.
+      WDA_BUILD_DIR: ${{ github.workspace }}/mobile/.wda
     steps:
       - uses: actions/checkout@v7
 
@@ -323,9 +328,18 @@ jobs:
           key: mobile-app-ios-${{ hashFiles('mobile/app.config.json') }}
       - run: npm run mobile:fetch-app -- ios
 
-      # Starts the simulator and compiles WebDriverAgent first, which takes minutes.
+      # WebDriverAgent (the helper app that taps and reads the screen) takes minutes to compile.
+      # Its build depends on its own version and on Xcode, so both are in the key.
+      - id: xcode
+        run: echo "version=$(xcodebuild -version | awk '{print $NF}' | paste -sd- -)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: mobile/.wda/Build/Products
+          key: wda-xcode-${{ steps.xcode.outputs.version }}-${{ hashFiles('node_modules/**/appium-webdriveragent/package.json') }}
+
+      # Starts the simulator first; without a cached WebDriverAgent it also compiles that.
       - name: iOS tests
-        run: npm run test:ios
+        run: npm run test:ios -- ${{ github.event_name == 'pull_request' && '--mochaOpts.grep @smoke' || '' }}
 
       - name: Add results to the job page
         if: ${{ !cancelled() && hashFiles('mobile/reports/summary.md') != '' }}

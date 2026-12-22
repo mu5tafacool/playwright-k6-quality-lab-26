@@ -205,9 +205,12 @@ the workflow, on every push to `main` and every night. The required check `ci-ga
 | `mobile`     | Ubuntu with KVM   | Android 14 (API 34) emulator from [android-emulator-runner](https://github.com/ReactiveCircus/android-emulator-runner), animations off |
 | `mobile-ios` | macOS 26 (pinned) | iPad mini simulator that comes with the runner's Xcode                                                                                 |
 
-The app files and the Android emulator snapshot are cached. Each job adds its run summary to the
-job page and uploads its logs, plus the screenshot and UI tree of every failed test, as
-`mobile-reports` or `mobile-ios-reports`.
+macOS runners are slow and can queue for minutes, so on a pull request `mobile-ios` runs only the
+`@smoke` tests; `main` and the nightly run them all. Android always runs every test.
+
+The app files, the Android emulator snapshot and the compiled WebDriverAgent are cached.
+Each job adds its run summary to the job page and uploads its logs, plus the screenshot and UI
+tree of every failed test, as `mobile-reports` or `mobile-ios-reports`.
 
 ## Updating
 

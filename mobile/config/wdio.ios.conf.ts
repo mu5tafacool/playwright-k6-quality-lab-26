@@ -3,6 +3,8 @@
 import './use-ios.ts';
 
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { appPath, ensureApp } from '../src/app-files.ts';
 import { startFreshApp } from '../src/flows/app.ts';
@@ -14,6 +16,20 @@ const FIRST_BUILD_TIMEOUT = 600_000;
 
 // An iPad, because this app cannot close the iPhone keyboard, which then covers the submit buttons.
 const DEFAULT_SIMULATOR = 'iPad mini (A17 Pro)';
+
+/**
+ * CI sets WDA_BUILD_DIR and caches the WebDriverAgent build in it: a build found there is used as
+ * it is, without compiling. Unset, Xcode keeps the build in its own folder and updates it.
+ */
+function webDriverAgentBuild(): Record<string, string | boolean> {
+  const dir = process.env.WDA_BUILD_DIR;
+  if (!dir) return {};
+  const runner = 'Build/Products/Debug-iphonesimulator/WebDriverAgentRunner-Runner.app';
+  return {
+    'appium:derivedDataPath': dir,
+    'appium:usePrebuiltWDA': existsSync(join(dir, runner)),
+  };
+}
 
 interface Simulator {
   name: string;
@@ -53,6 +69,7 @@ export const config: WebdriverIO.Config = {
       'appium:udid': findSimulator(process.env.IOS_SIMULATOR ?? DEFAULT_SIMULATOR).udid,
       'appium:app': appPath('ios'),
       'appium:wdaLaunchTimeout': FIRST_BUILD_TIMEOUT,
+      ...webDriverAgentBuild(),
       // A CI machine can need minutes for the first start of a simulator.
       'appium:simulatorStartupTimeout': 300_000,
       // Nobody watches the simulator window in CI.

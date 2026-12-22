@@ -20,3 +20,4 @@ api-python/results/
 # Mobile (Appium)
 mobile/apps/
 mobile/reports/
+mobile/.wda/
