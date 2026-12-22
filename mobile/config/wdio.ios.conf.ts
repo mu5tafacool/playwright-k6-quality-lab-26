@@ -13,6 +13,10 @@ import { sharedConfig } from './wdio.shared.conf.ts';
 // Xcode, which takes minutes. Later runs reuse the build and start in seconds.
 const FIRST_BUILD_TIMEOUT = 600_000;
 
+// A shared macOS runner can stall: single commands that take 1-2 s on a laptop took over 20 s there,
+// and all of them succeeded in the end. A missing element still fails after its own 10 s wait.
+const TEST_TIMEOUT = 300_000;
+
 // An iPad, because this app cannot close the iPhone keyboard, which then covers the submit buttons.
 const DEFAULT_SIMULATOR = 'iPad mini (A17 Pro)';
 
@@ -71,6 +75,7 @@ function findSimulator(name: string): Simulator {
 export const config: WebdriverIO.Config = {
   ...sharedConfig,
   connectionRetryTimeout: FIRST_BUILD_TIMEOUT,
+  mochaOpts: { ...sharedConfig.mochaOpts, timeout: TEST_TIMEOUT },
   capabilities: [
     {
       platformName: 'iOS',
