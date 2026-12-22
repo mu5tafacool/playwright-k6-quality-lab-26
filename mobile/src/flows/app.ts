@@ -15,12 +15,33 @@ const app = byPlatform<Record<string, string>>({
   ios: { bundleId: appId },
 });
 
-/**
- * Clears the app data and opens the app again: no cart, no signed-in user left over from another
- * test. Returns once the first screen is shown, so a slow launch is never blamed on a test.
- */
-export async function startFreshApp(): Promise<void> {
+async function clearAndLaunch(): Promise<void> {
   await browser.execute('mobile: clearApp', app);
   await browser.execute('mobile: activateApp', app);
   await catalogScreen.waitUntilShown(APP_LAUNCH_TIMEOUT);
+}
+
+const reason = (error: unknown): string =>
+  (error instanceof Error ? error.message : String(error)).split('\n')[0]!;
+
+/**
+ * Clears the app data and opens the app again: no cart, no signed-in user left over from another
+ * test. Returns once the first screen is shown, so a slow launch is never blamed on a test.
+ * A busy CI machine can miss the first launch, so it is tried once more, and the log says so.
+ */
+export async function startFreshApp(): Promise<void> {
+  try {
+    await clearAndLaunch();
+    return;
+  } catch (error) {
+    console.warn(`App start failed, trying once more: ${reason(error)}`);
+  }
+  try {
+    await clearAndLaunch();
+  } catch (error) {
+    throw new Error(
+      `The app did not start in two tries, so this test and the rest of its file did not run: ${reason(error)}`,
+      { cause: error },
+    );
+  }
 }

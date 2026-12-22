@@ -7,7 +7,6 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { appPath, ensureApp } from '../src/app-files.ts';
-import { startFreshApp } from '../src/flows/app.ts';
 import { sharedConfig } from './wdio.shared.conf.ts';
 
 // The first run compiles WebDriverAgent (the helper app that taps and reads the screen) with
@@ -82,6 +81,4 @@ export const config: WebdriverIO.Config = {
   onPrepare: async () => {
     await ensureApp('ios');
   },
-
-  beforeTest: startFreshApp,
 };
