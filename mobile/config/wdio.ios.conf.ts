@@ -13,8 +13,15 @@ import { sharedConfig } from './wdio.shared.conf.ts';
 // Xcode, which takes minutes. Later runs reuse the build and start in seconds.
 const FIRST_BUILD_TIMEOUT = 600_000;
 
+// A shared macOS runner can stall: single commands that take 1-2 s on a laptop took over 20 s there,
+// and all of them succeeded in the end. A missing element still fails after its own 10 s wait.
+const TEST_TIMEOUT = 300_000;
+
 // An iPad, because this app cannot close the iPhone keyboard, which then covers the submit buttons.
 const DEFAULT_SIMULATOR = 'iPad mini (A17 Pro)';
+
+// The iOS version CI tests on. Raise it together with the runner image of the mobile-ios job.
+const TESTED_IOS = 'iOS-26-';
 
 /**
  * CI sets WDA_BUILD_DIR and caches the WebDriverAgent build in it: a build found there is used as
@@ -35,7 +42,10 @@ interface Simulator {
   udid: string;
 }
 
-/** The simulator with this name (on the newest iOS version) or UDID, or a clear message instead of a timeout. */
+/**
+ * The simulator with this name or UDID, or a clear message instead of a timeout. A name can exist
+ * on several iOS versions: the tested one wins, so a laptop runs what CI runs, then the newest.
+ */
 function findSimulator(name: string): Simulator {
   let output: string;
   try {
@@ -48,7 +58,11 @@ function findSimulator(name: string): Simulator {
   const { devices } = JSON.parse(output) as { devices: Record<string, Simulator[]> };
   const simulators = Object.keys(devices)
     .filter((runtime) => runtime.includes('.iOS-'))
-    .sort((a, b) => b.localeCompare(a, 'en', { numeric: true }))
+    .sort(
+      (a, b) =>
+        Number(b.includes(TESTED_IOS)) - Number(a.includes(TESTED_IOS)) ||
+        b.localeCompare(a, 'en', { numeric: true }),
+    )
     .flatMap((runtime) => devices[runtime] ?? []);
   const found = simulators.find((simulator) => simulator.name === name || simulator.udid === name);
   if (!found) {
@@ -61,6 +75,7 @@ function findSimulator(name: string): Simulator {
 export const config: WebdriverIO.Config = {
   ...sharedConfig,
   connectionRetryTimeout: FIRST_BUILD_TIMEOUT,
+  mochaOpts: { ...sharedConfig.mochaOpts, timeout: TEST_TIMEOUT },
   capabilities: [
     {
       platformName: 'iOS',
