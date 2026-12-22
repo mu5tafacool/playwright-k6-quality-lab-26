@@ -39,7 +39,12 @@ export const sharedConfig: WebdriverIO.Config = {
   port: 4723,
 
   framework: 'mocha',
-  mochaOpts: { ui: 'bdd', timeout: 120_000 },
+  mochaOpts: {
+    ui: 'bdd',
+    timeout: 120_000,
+    // Every test starts with a fresh app.
+    require: [join(mobileRoot, 'config/mocha-hooks.ts')],
+  },
   reporters: ['spec'],
 
   // A failed test saves a screenshot and the UI tree; the run ends with reports/summary.md.

@@ -81,49 +81,70 @@ function readable(r: TestResult): { name: string; tags: string } {
   };
 }
 
+interface TestName {
+  parent: string;
+  title: string;
+}
+
+interface TestOutcome {
+  passed: boolean;
+  duration: number;
+  error?: unknown;
+}
+
+const reportPaths = (reportsDir: string) => ({
+  failuresDir: join(reportsDir, 'failures'),
+  resultsFile: join(reportsDir, 'results.jsonl'),
+  summaryFile: join(reportsDir, 'summary.md'),
+});
+
+/** Adds one test to the summary. Saves a screenshot and the UI tree only when the test failed. */
+export async function saveResult(
+  reportsDir: string,
+  test: TestName,
+  result: TestOutcome,
+): Promise<void> {
+  const { failuresDir, resultsFile } = reportPaths(reportsDir);
+  const record: TestResult = {
+    suite: test.parent,
+    title: test.title,
+    passed: result.passed,
+    seconds: Math.round(result.duration / 100) / 10,
+  };
+  if (!result.passed) {
+    record.error = shortError(result.error);
+    mkdirSync(failuresDir, { recursive: true });
+    const base = join(failuresDir, fileName(`${test.parent} ${test.title}`));
+    // Evidence is best effort: a crashed session must not hide the real test error.
+    record.files = [];
+    try {
+      await browser.saveScreenshot(`${base}.png`);
+      record.files.push(`${base}.png`);
+    } catch {
+      /* no screen to capture */
+    }
+    try {
+      writeFileSync(`${base}.xml`, await browser.getPageSource());
+      record.files.push(`${base}.xml`);
+    } catch {
+      /* no UI tree to read */
+    }
+  }
+  mkdirSync(reportsDir, { recursive: true });
+  appendFileSync(resultsFile, `${JSON.stringify(record)}\n`);
+}
+
 export function reportHooks(reportsDir: string) {
-  const failuresDir = join(reportsDir, 'failures');
-  const resultsFile = join(reportsDir, 'results.jsonl');
-  const summaryFile = join(reportsDir, 'summary.md');
+  const { failuresDir, resultsFile, summaryFile } = reportPaths(reportsDir);
   if (isLauncher) {
     for (const old of [failuresDir, resultsFile, summaryFile])
       rmSync(old, { recursive: true, force: true });
   }
 
   return {
-    /** Runs in the test worker after every test. Saves evidence only when the test failed. */
-    async afterTest(
-      test: { parent: string; title: string },
-      _context: unknown,
-      result: { passed: boolean; duration: number; error?: unknown },
-    ): Promise<void> {
-      const record: TestResult = {
-        suite: test.parent,
-        title: test.title,
-        passed: result.passed,
-        seconds: Math.round(result.duration / 100) / 10,
-      };
-      if (!result.passed) {
-        record.error = shortError(result.error);
-        mkdirSync(failuresDir, { recursive: true });
-        const base = join(failuresDir, fileName(`${test.parent} ${test.title}`));
-        // Evidence is best effort: a crashed session must not hide the real test error.
-        record.files = [];
-        try {
-          await browser.saveScreenshot(`${base}.png`);
-          record.files.push(`${base}.png`);
-        } catch {
-          /* no screen to capture */
-        }
-        try {
-          writeFileSync(`${base}.xml`, await browser.getPageSource());
-          record.files.push(`${base}.xml`);
-        } catch {
-          /* no UI tree to read */
-        }
-      }
-      mkdirSync(reportsDir, { recursive: true });
-      appendFileSync(resultsFile, `${JSON.stringify(record)}\n`);
+    /** Runs in the test worker after every test. */
+    async afterTest(test: TestName, _context: unknown, result: TestOutcome): Promise<void> {
+      await saveResult(reportsDir, test, result);
     },
 
     /** Runs once in the launcher after all workers: writes reports/summary.md. */

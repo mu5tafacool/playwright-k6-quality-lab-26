@@ -3,7 +3,6 @@
 import { execFileSync } from 'node:child_process';
 
 import { appPath, ensureApp } from '../src/app-files.ts';
-import { startFreshApp } from '../src/flows/app.ts';
 import { sharedConfig } from './wdio.shared.conf.ts';
 
 /** Fails fast with a clear message instead of a long Appium timeout when no device is running. */
@@ -43,6 +42,4 @@ export const config: WebdriverIO.Config = {
     assertDeviceConnected();
     await ensureApp('android');
   },
-
-  beforeTest: startFreshApp,
 };

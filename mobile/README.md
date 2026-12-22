@@ -101,7 +101,7 @@ flowchart LR
 | -------------------- | ---------------------------------------------------------------- |
 | Device or app check  | The message in the terminal (`onPrepare` in the platform config) |
 | Opening the session  | `mobile/reports/logs/`, then the capabilities in that config     |
-| Before the test body | `beforeTest`: the app did not show the catalog in time           |
+| Before the test body | The app did not start in two tries: the failure's screenshot     |
 | Inside a test        | Screenshot and UI tree in `mobile/reports/failures/`             |
 
 ## Architecture
@@ -117,11 +117,13 @@ src/selectors.ts        the only place that builds locator strings
 src/platform.ts         byPlatform(): picks the Android or iOS value
 src/data/               users, address, card, products
 src/app-files.ts        app version, download and checksum
-config/                 wdio.shared.conf.ts + one file per platform (android, ios)
+config/                 wdio.shared.conf.ts + one file per platform, mocha-hooks.ts (fresh app)
 ```
 
-- **Fresh app per test.** `beforeTest` clears the app data and opens it again, so no cart or
-  signed-in user leaks from one test into the next. Tests can run in any order.
+- **Fresh app per test.** `config/mocha-hooks.ts` clears the app data and opens it again, so no cart
+  or signed-in user leaks from one test into the next. Tests can run in any order. A failed start
+  is tried once more, with a line in the log; a second failure turns the test red. It is a Mocha
+  hook because WebdriverIO only logs an error in its own `beforeTest` and runs the test anyway.
 - **One spec, two apps.** The Android and iOS apps are separate projects with different ids. A
   screen lists both with `byPlatform({ android, ios })`, so specs hold no platform checks.
 - **Any screen size.** A screen's `trait` (the element that proves it is shown) sits at its top.
