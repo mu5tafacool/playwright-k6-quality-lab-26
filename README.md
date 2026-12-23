@@ -1,6 +1,7 @@
 # playwright-k6-quality-lab-26
 
 [![CI](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/actions/workflows/ci.yml/badge.svg)](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/actions/workflows/ci.yml)
+[![iOS](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/actions/workflows/ios.yml/badge.svg)](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/actions/workflows/ios.yml)
 
 A test automation portfolio project: a **Playwright + TypeScript** framework for UI and API
 testing, a pytest API suite, performance tests (k6), AI failure triage and native
@@ -74,7 +75,8 @@ bug, each linked to its issue.
   suite, HTML report as an artifact. `main` is protected and only accepts green pull requests.
   The slower suites (pytest, Android, k6) run only when a pull request touches their files
 - **Nightly run on `main`**: every suite, plus Firefox and WebKit, against the newest
-  QuickPizza release; a red night opens one issue that closes itself when the run is green again
+  QuickPizza release; a red night opens one issue that closes itself when the run is green again.
+  iOS has its own nightly
 
 ## Architecture
 
@@ -280,6 +282,10 @@ job page.
   each one passed or was skipped by its filter; a job that never got a runner blocks the merge.
   The ruleset asks only for `ci-gate`, so a broken Android or k6 run blocks the merge
   too, and a new job is added in the workflow alone.
+- **iOS runs beside the gate, not in it.** GitHub often has no free macOS runner and drops the job
+  after 15 minutes, which says nothing about the code. So iOS has its own workflow and badge
+  (`ios.yml`): every iOS test runs when a mobile change lands on `main` and every night. The price:
+  CI can find an iOS-only bug after the merge, so mobile changes are first run on a local simulator.
 - **Dependencies stay current through tested PRs.** Dependabot opens weekly update PRs; a new
   Playwright (and Chrome) only lands after the full suite passed on it and a code owner approved.
 - **Releases mark finished milestones.** A version is tagged on `main` after a green nightly
