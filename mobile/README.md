@@ -201,16 +201,19 @@ not only against the tests:
 
 ## CI
 
-Two jobs run the same specs on pull requests that change `mobile/`, `tags.json`, the lockfile or
-the workflow, on every push to `main` and every night. The required check `ci-gate` needs both.
+Two jobs in two workflows run the same specs, each with every test.
 
 | Job          | Runner            | Device                                                                                                                                 |
 | ------------ | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `mobile`     | Ubuntu with KVM   | Android 14 (API 34) emulator from [android-emulator-runner](https://github.com/ReactiveCircus/android-emulator-runner), animations off |
 | `mobile-ios` | macOS 26 (pinned) | iPad mini simulator that comes with the runner's Xcode                                                                                 |
 
-macOS runners are slow and can queue for minutes, so on a pull request `mobile-ios` runs only the
-`@smoke` tests; `main` and the nightly run them all. Android always runs every test.
+- **Android** (`ci.yml`) runs on pull requests that change `mobile/`, `tags.json`, the lockfile or the
+  workflow, on every push to `main` and every night. The required check `ci-gate` needs it.
+- **iOS** (`ios.yml`) runs when such a change lands on `main` and every night, and does not block a
+  pull request: GitHub often has no free macOS runner and drops the job after 15 minutes. Such a run
+  is red with a cancelled `mobile-ios` job; re-run it later. Before merging a mobile change, run
+  `npm run test:ios` locally, or start the workflow on your branch (Actions > iOS > Run workflow).
 
 The app files, the Android emulator snapshot and the compiled WebDriverAgent are cached.
 Each job adds its run summary to the job page and uploads its logs, plus the screenshot and UI
