@@ -1,0 +1,113 @@
+name: iOS
+
+# Apart from ci.yml, because GitHub often has no free macOS runner. It drops a job that waited
+# 15 minutes, and the whole run turns red without running a test. Here that cannot block a pull
+# request or turn the main CI red. Before merging a change in mobile/, run `npm run test:ios`
+# on a Mac, or start this workflow on the branch (Actions > iOS > Run workflow).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/ios.yml
+      - 'mobile/**'
+      - tags.json
+      - package-lock.json
+      - .nvmrc
+  schedule:
+    # Not on the hour, see ci.yml.
+    - cron: '47 3 * * *' # 03:47 UTC, 06:47 in Istanbul
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  mobile-ios:
+    # The same specs as the Android job, on the iOS app. Simulators need macOS with Xcode. The runner
+    # version is pinned, because `macos-latest` would change Xcode and the simulators under us.
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      # Read by wdio.ios.conf.ts: where the compiled WebDriverAgent lives.
+      WDA_BUILD_DIR: ${{ github.workspace }}/mobile/.wda
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # Its own key: the Android job in ci.yml caches the same folder with only the Android app in it.
+      - uses: actions/cache@v6
+        with:
+          path: mobile/apps
+          key: mobile-app-ios-${{ hashFiles('mobile/app.config.json') }}
+      - run: npm run mobile:fetch-app -- ios
+
+      # WebDriverAgent (the helper app that taps and reads the screen) takes minutes to compile.
+      # Its build depends on its own version and on Xcode, so both are in the key.
+      - id: xcode
+        run: echo "version=$(xcodebuild -version | awk '{print $NF}' | paste -sd- -)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: mobile/.wda/Build/Products
+          key: wda-xcode-${{ steps.xcode.outputs.version }}-${{ hashFiles('node_modules/**/appium-webdriveragent/package.json') }}
+
+      # Starts the simulator first; without a cached WebDriverAgent it also compiles that.
+      - name: iOS tests
+        run: npm run test:ios
+
+      - name: Add results to the job page
+        if: ${{ !cancelled() && hashFiles('mobile/reports/summary.md') != '' }}
+        run: cat mobile/reports/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      # Appium logs, plus a screenshot and UI tree (XML) for every failed test.
+      - name: Upload iOS reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: mobile-ios-reports
+          path: mobile/reports/
+          retention-days: 14
+
+  nightly-report:
+    # One open issue while the iOS nightly fails, closed on the next green night, as in ci.yml.
+    # "abandoned" means that no runner was free: no test ran, so the issue stays as it is.
+    needs: mobile-ios
+    if: ${{ !cancelled() && github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      RESULT: ${{ needs.mobile-ios.result }}
+    steps:
+      - run: |
+          if [ "$RESULT" = abandoned ]; then
+            echo "::warning::No macOS runner was free, so no iOS test ran."
+            exit 0
+          fi
+          issue=$(gh issue list --label nightly-failure-ios --state open --json number --jq '.[0].number // empty')
+          if [ "$RESULT" != success ]; then
+            body=$(printf 'The iOS nightly run fails.\n\n- Result: %s\n- Last failing run: %s\n- Date: %s\n\nOpen the run, fix the cause, and this issue closes itself on the next green night.' \
+              "$RESULT" "$RUN_URL" "$(date -u +%F)")
+            if [ -n "$issue" ]; then
+              gh issue edit "$issue" --body "$body"
+            else
+              gh label create nightly-failure-ios --color B60205 --description 'The iOS nightly run is red' --force
+              gh issue create --title 'iOS nightly run is failing' --label nightly-failure-ios --body "$body"
+            fi
+          elif [ -n "$issue" ]; then
+            gh issue close "$issue" --comment "Green again: $RUN_URL"
+          fi
