@@ -12,3 +12,8 @@ fi
 if git diff --cached --name-only | grep -qE '^(mobile/|tags\.json$)'; then
   npm run typecheck -w mobile
 fi
+
+# The Expo app has its own packages (npm ci in its folder) and TypeScript version.
+if git diff --cached --name-only | grep -q '^apps/quickpizza-mobile/'; then
+  npm run typecheck --prefix apps/quickpizza-mobile
+fi

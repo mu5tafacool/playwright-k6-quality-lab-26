@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "QuickPizza",
+    "slug": "quickpizza-mobile",
+    "version": "1.1.1",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "com.qualitylab.quickpizza",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.qualitylab.quickpizza",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-status-bar",
+      ["expo-secure-store", { "faceIDPermission": false }],
+      ["expo-build-properties", { "android": { "usesCleartextTraffic": true } }]
+    ]
+  }
+}

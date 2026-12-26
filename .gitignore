@@ -21,3 +21,10 @@ api-python/results/
 mobile/apps/
 mobile/reports/
 mobile/.wda/
+
+# Expo app: native projects and builds, generated from app.json.
+# Listed here too because Prettier reads only this file, not the one in the app folder.
+apps/*/android/
+apps/*/ios/
+apps/*/build/
+apps/*/.expo/
