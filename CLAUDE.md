@@ -100,24 +100,30 @@ Pick tags by reading what the test checks, not by its file name:
 
 ## Mobile suite (`mobile/`)
 
-- Own npm workspace: Appium (UiAutomator2) + WebdriverIO + Mocha, TypeScript. See
-  `mobile/README.md`.
+- Own npm workspace: Appium (UiAutomator2, XCUITest) + WebdriverIO + Mocha, TypeScript. The same
+  specs run on Android and iOS. See `mobile/README.md`.
 - Same layering: specs (`tests/*.e2e.ts`) → flows (`src/flows`) → screens (`src/screens`, on top
   of `BaseScreen`) / components (`src/components`) → `src/selectors.ts`.
 - Specs never call `$`, `$$`, `browser` or `driver`; they use screens and flows, imported with the
   `@mobile/` alias. ESLint enforces this.
 - Build every locator with `src/selectors.ts`. Priority: accessibility id (`a11y`) → resource id
-  (`resourceId`) → text. Never XPath, never screen coordinates.
-- Every test starts from a fresh app (`beforeTest` clears app data), so tests never depend on
-  each other.
+  (`resourceId`) → text; on iOS a predicate (`iosPredicate`) where there is no id. Never XPath,
+  never screen coordinates (one documented exception: `closeNumberPad` in `BaseScreen`).
+- Platform differences: list both values with `byPlatform({ android, ios })` in screens. Specs hold
+  no platform checks.
+- Every test starts from a fresh app (the Mocha hook in `mobile/config/mocha-hooks.ts` clears
+  its data), so tests never depend on each other.
 - A screen's `trait` must be an element at the top of the screen. Use `BaseScreen` helpers
   (`tap`, `fill`, `textOf`, `isPresent`); they scroll to the element on small screens.
+  To ask if a screen opened, use `appears()`, which waits.
 - App bugs: `knownIssue(title, { issue, bug, tags }, body)` from `@mobile/known-issue.ts`, with
-  the GitHub issue number. Never `.skip`.
+  the GitHub issue number. A bug in one app only also gets `on: 'ios'` or `on: 'android'`. Never
+  `.skip`.
 - The app version and its SHA-256 are pinned in `mobile/app.config.json`; update both together.
-- Only test the Sauce Labs demo app on an emulator or a test device.
-- Before a commit: `npm run typecheck -w mobile`, and `npm run test:mobile` with an emulator
-  running for any change under `mobile/src` or `mobile/tests`.
+- Only test the Sauce Labs demo app on an emulator, a simulator or a test device.
+- Before a commit: `npm run typecheck -w mobile`. For any change under `mobile/src` or
+  `mobile/tests` also `npm run test:mobile` (with an emulator running) and `npm run test:ios`:
+  pull requests do not run iOS, so an iOS failure would only show after the merge.
 
 ## Safety and privacy
 

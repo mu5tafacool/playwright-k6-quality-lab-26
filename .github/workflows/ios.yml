@@ -15,21 +15,49 @@ on:
       - package-lock.json
       - .nvmrc
   schedule:
-    # Not on the hour, see ci.yml.
-    - cron: '47 3 * * *' # 03:47 UTC, 06:47 in Istanbul
+    # Three chances a day for a free runner; `check` skips the rest once one was green. GitHub starts
+    # scheduled runs about 7 hours late (seen December 2026), so these begin around 10:17, 11:17 and
+    # 12:17 in Istanbul, when a runner was free more often than in the evening.
+    - cron: '17 0 * * *' # 00:17 UTC, 03:17 in Istanbul
+    - cron: '17 1 * * *'
+    - cron: '17 2 * * *'
   workflow_dispatch:
 
 concurrency:
   group: ios-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A later scheduled run waits for the earlier one, then `check` decides if it is still needed.
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 permissions:
   contents: read
 
 jobs:
+  check:
+    # Scheduled runs only: was this commit already green on iOS today?
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: read
+    outputs:
+      green: ${{ steps.today.outputs.green }}
+    steps:
+      - id: today
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          green=$(gh run list --workflow ios.yml --commit "$GITHUB_SHA" --status success \
+            --created ">=$(date -u +%F)" --json databaseId --jq 'length') || green=0 # when in doubt, test
+          echo "Green iOS runs of this commit today: $green"
+          echo "green=$green" >> "$GITHUB_OUTPUT"
+
   mobile-ios:
     # The same specs as the Android job, on the iOS app. Simulators need macOS with Xcode. The runner
     # version is pinned, because `macos-latest` would change Xcode and the simulators under us.
+    needs: check
+    # Empty on a push or a manual run: those always test.
+    if: needs.check.outputs.green == '' || needs.check.outputs.green == '0'
     runs-on: macos-26
     timeout-minutes: 40
     env:
@@ -82,7 +110,7 @@ jobs:
     # One open issue while the iOS nightly fails, closed on the next green night, as in ci.yml.
     # "abandoned" means that no runner was free: no test ran, so the issue stays as it is.
     needs: mobile-ios
-    if: ${{ !cancelled() && github.event_name == 'schedule' }}
+    if: ${{ !cancelled() && github.event_name == 'schedule' && needs.mobile-ios.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:

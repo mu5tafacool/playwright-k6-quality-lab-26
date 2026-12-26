@@ -214,6 +214,7 @@ Two jobs in two workflows run the same specs, each with every test.
   pull request: GitHub often has no free macOS runner and drops the job after 15 minutes. Such a run
   is red with a cancelled `mobile-ios` job; re-run it later. Before merging a mobile change, run
   `npm run test:ios` locally, or start the workflow on your branch (Actions > iOS > Run workflow).
+  The nightly gets three chances a day to find a runner and stops after the first green run.
 
 The app files, the Android emulator snapshot and the compiled WebDriverAgent are cached.
 Each job adds its run summary to the job page and uploads its logs, plus the screenshot and UI
