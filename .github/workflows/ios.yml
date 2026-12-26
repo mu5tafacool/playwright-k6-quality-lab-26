@@ -16,11 +16,11 @@ on:
       - .nvmrc
   schedule:
     # Three chances a day for a free runner; `check` skips the rest once one was green. GitHub starts
-    # these runs about 7 hours late (seen December 2026): 13:47 to 16:00 in Istanbul, the time of
-    # day when a runner was free most often.
-    - cron: '47 3 * * *' # 03:47 UTC, 06:47 in Istanbul
-    - cron: '47 4 * * *'
-    - cron: '47 5 * * *'
+    # scheduled runs about 7 hours late (seen December 2026), so these begin around 10:17, 11:17 and
+    # 12:17 in Istanbul, when a runner was free more often than in the evening.
+    - cron: '17 0 * * *' # 00:17 UTC, 03:17 in Istanbul
+    - cron: '17 1 * * *'
+    - cron: '17 2 * * *'
   workflow_dispatch:
 
 concurrency:
