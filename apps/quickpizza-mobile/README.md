@@ -1,0 +1,61 @@
+# QuickPizza mobile
+
+A small Expo (React Native) app for [QuickPizza](https://github.com/grafana/quickpizza), written
+for this repo so the Appium suite can test an app whose code we control. It talks to the same
+local server as the web tests and holds no real accounts or data.
+
+Today it has sign-in and a home screen. Pizza recommendation and rating come next.
+
+## Requirements
+
+- Node 26, and QuickPizza running (`npm run app:up` at the repo root)
+- Android: Android Studio with an emulator, JDK 17 (`brew install openjdk@17`)
+- iOS: Xcode with a simulator, CocoaPods (`brew install cocoapods`)
+
+The first Android build also downloads the NDK, CMake and build-tools (about 1 GB).
+
+## Build and run
+
+This app has its own `package-lock.json` and is not an npm workspace, so the other suites never
+install React Native. Run these in `apps/quickpizza-mobile`:
+
+| Command                  | Result                                         |
+| ------------------------ | ---------------------------------------------- |
+| `npm ci`                 | Installs the app's packages                    |
+| `npm run build:android`  | `build/QuickPizza.apk` for the emulator        |
+| `npm run build:ios`      | `build/QuickPizza.app` for the simulator       |
+| `npm run typecheck`      | TypeScript check                               |
+| `npm run check:versions` | Checks that package versions fit this Expo SDK |
+
+Install a build on the running device:
+
+```bash
+adb install -r build/QuickPizza.apk
+xcrun simctl install booted build/QuickPizza.app
+```
+
+Builds are release builds with the JavaScript inside: no Metro server, the same app in every run.
+Add `-- --clean` after changing `app.json` to generate the native project again.
+
+## Structure
+
+```text
+src/
+  api/         QuickPizza requests; the only place that knows URLs and status codes
+  components/  shared UI (Button)
+  screens/     LoginScreen, HomeScreen
+  session/     signed-in user, saved in the iOS Keychain / Android Keystore
+  config.ts    server address
+  testIds.ts   every testID, used by the mobile tests
+scripts/       release builds
+```
+
+## Good to know
+
+- **Server address.** The Android emulator uses `http://10.0.2.2:3333`, the iOS simulator
+  `http://localhost:3333`. Set `EXPO_PUBLIC_API_URL` when building to use another one.
+- **Plain HTTP on Android** is allowed on purpose (`app.json`): the only server is the local one.
+  A real app would keep it off.
+- **`android/` and `ios/` are not in git.** They are generated from `app.json`.
+- **Updating Expo.** Its packages move together: `npx expo install expo@latest`, then
+  `npx expo install --fix`.

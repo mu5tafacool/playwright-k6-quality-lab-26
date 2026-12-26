@@ -1,0 +1,10 @@
+# Native projects: generated from app.json by `expo prebuild`
+/android/
+/ios/
+
+# Built app files
+/build/
+
+# Expo
+.expo/
+expo-env.d.ts
