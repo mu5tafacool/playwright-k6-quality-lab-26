@@ -21,7 +21,17 @@ export abstract class BaseScreen {
     return this;
   }
 
-  async isShown(): Promise<boolean> {
+  /**
+   * True as soon as the screen is shown, false when it is still not there after the default wait.
+   * A check without a wait would answer before a slow device has finished changing the screen. The
+   * last look is outside the try, so a lost connection fails the test instead of reading as false.
+   */
+  async appears(): Promise<boolean> {
+    try {
+      await this.waitUntilShown();
+    } catch {
+      // Not shown in time; the line below gives the answer.
+    }
     return $(this.trait).isDisplayed();
   }
 

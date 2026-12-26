@@ -21,7 +21,9 @@ describe(tagged('Login', tag.auth, tag.login), () => {
     async () => {
       await logInFromMenu(users.lockedOut);
 
-      expect(await loginScreen.isShown()).toBe(true);
+      // The catalog opens after a login. Seeing the login screen proves nothing: a slow app still
+      // shows it while it signs the user in.
+      expect(await catalogScreen.appears()).toBe(false);
       expect(await loginScreen.passwordError()).toBe('Sorry this user has been locked out.');
     },
   );
@@ -55,7 +57,7 @@ describe(tagged('Login', tag.auth, tag.login), () => {
     async () => {
       await logInFromMenu({ username: users.standard.username, password: 'wrong-password' });
 
-      expect(await loginScreen.isShown()).toBe(true);
+      expect(await catalogScreen.appears()).toBe(false);
     },
   );
 });

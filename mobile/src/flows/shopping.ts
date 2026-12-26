@@ -39,10 +39,11 @@ export async function logInFromMenu(user: Credentials): Promise<void> {
 export async function isSignedIn(): Promise<boolean> {
   if (!isIOS) {
     await appHeader.openMenu();
+    await menuScreen.waitUntilShown();
     return menuScreen.showsLogOut();
   }
   await addToCart(backpack.name);
   await openCart();
   await cartScreen.proceedToCheckout();
-  return shippingAddressScreen.isShown();
+  return shippingAddressScreen.appears();
 }
