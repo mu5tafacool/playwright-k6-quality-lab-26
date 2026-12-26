@@ -6,9 +6,8 @@ test.use({ role: 'admin' });
 test(
   'the admin sees the latest recommendations',
   { tag: [tag.smoke, tag.admin] },
-  async ({ adminPage, anonymousApi, newUser }) => {
-    const api = await anonymousApi.signUpAndLogin({ ...newUser, username: `${newUser.username}x` });
-    const { body } = await api.recommendPizza({ customName: 'Admin Check Pizza' });
+  async ({ adminPage, userApi }) => {
+    const { body } = await userApi.recommendPizza({ customName: 'Admin Check Pizza' });
 
     await adminPage.goto();
 

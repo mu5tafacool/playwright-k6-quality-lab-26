@@ -41,7 +41,10 @@ test.describe('Framework: clicking through a known overlay', { tag: [tag.framewo
     await homePage.goto();
     await coverButton(page, 'unexpected-banner', false);
 
-    const attempt = homePage.pizzaPlease.click({ timeout: 1_500 });
+    // The click has to run into the blocker and give up; no need to wait the full action timeout.
+    page.setDefaultTimeout(1_500);
+
+    const attempt = homePage.tapPizzaPleaseThrough('.touch-layer');
 
     await expect(attempt).rejects.toThrow(/intercepts pointer events/);
   });
