@@ -1,24 +1,36 @@
-// App lifecycle, the same on both platforms; only the name of the argument differs.
+// App lifecycle, the same for every app and platform; only the name of the argument differs.
 import { browser } from '@wdio/globals';
 
-import { appEntry } from '../app-files.ts';
-import { byPlatform, currentPlatform } from '../platform.ts';
-import { catalogScreen } from '../screens/CatalogScreen.ts';
+import { byPlatform } from '../platform.ts';
+import type { BaseScreen } from '../screens/BaseScreen.ts';
 
 // A cold start (the first launch after the device boots) can take far longer than a screen
 // change: the nightly once spent more than 10 s on it. Only the launch gets this long wait.
 const APP_LAUNCH_TIMEOUT = 45_000;
 
-const { appId } = appEntry(currentPlatform);
-const app = byPlatform<Record<string, string>>({
-  android: { appId },
-  ios: { bundleId: appId },
-});
+export interface AppUnderTest {
+  /** Package name on Android, bundle id on iOS. */
+  appId: string;
+  /** What a user sees after installing the app. */
+  firstScreen: BaseScreen;
+  /** Clears what the app keeps outside its own data. */
+  clearMore?: () => Promise<void>;
+}
 
-async function clearAndLaunch(): Promise<void> {
-  await browser.execute('mobile: clearApp', app);
-  await browser.execute('mobile: activateApp', app);
-  await catalogScreen.waitUntilShown(APP_LAUNCH_TIMEOUT);
+const idOf = ({ appId }: AppUnderTest): Record<string, string> =>
+  byPlatform<Record<string, string>>({ android: { appId }, ios: { bundleId: appId } });
+
+async function clearAndLaunch(app: AppUnderTest): Promise<void> {
+  await browser.execute('mobile: clearApp', idOf(app));
+  await app.clearMore?.();
+  await browser.execute('mobile: activateApp', idOf(app));
+  await app.firstScreen.waitUntilShown(APP_LAUNCH_TIMEOUT);
+}
+
+/** Closes the app and opens it again with its data, like a user who comes back later. */
+export async function restartApp(app: AppUnderTest): Promise<void> {
+  await browser.execute('mobile: terminateApp', idOf(app));
+  await browser.execute('mobile: activateApp', idOf(app));
 }
 
 const reason = (error: unknown): string =>
@@ -29,15 +41,15 @@ const reason = (error: unknown): string =>
  * test. Returns once the first screen is shown, so a slow launch is never blamed on a test.
  * A busy CI machine can miss the first launch, so it is tried once more, and the log says so.
  */
-export async function startFreshApp(): Promise<void> {
+export async function startFreshApp(app: AppUnderTest): Promise<void> {
   try {
-    await clearAndLaunch();
+    await clearAndLaunch(app);
     return;
   } catch (error) {
     console.warn(`App start failed, trying once more: ${reason(error)}`);
   }
   try {
-    await clearAndLaunch();
+    await clearAndLaunch(app);
   } catch (error) {
     throw new Error(
       `The app did not start in two tries, so this test and the rest of its file did not run: ${reason(error)}`,

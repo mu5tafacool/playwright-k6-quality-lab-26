@@ -6,6 +6,9 @@ Native Android and iOS tests for the Sauce Labs My Demo App
 automation practice. The suite uses **Appium** (UiAutomator2 and XCUITest drivers) through
 **WebdriverIO** with Mocha, in TypeScript. Both platforms run the same specs.
 
+A second, smaller suite tests [our own QuickPizza app](../apps/quickpizza-mobile/README.md) with the
+same framework: see [QuickPizza app](#quickpizza-app).
+
 It follows the same design as the Playwright suite in the repo root: specs describe behaviour,
 screen objects hold the locators, and lint enforces the layers.
 
@@ -88,6 +91,40 @@ Select Android tests with the repo's `qa` command (see the root README, "Running
 - Every run ends with `mobile/reports/summary.md`: one row per test, ⚠️ for a known app bug.
 - If no Android device is running, the run stops at once with a message instead of a long timeout.
 
+## QuickPizza app
+
+Tests for the app in [`apps/quickpizza-mobile`](../apps/quickpizza-mobile/README.md), whose code we
+control. They run locally; CI does not build the app yet, and `npm run qa` does not cover them.
+
+| Spec                    | Behaviour                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------ |
+| `login.e2e.ts`          | Sign in, wrong password, empty fields, sign out; the session survives a restart      |
+| `recommendation.e2e.ts` | A recommended pizza shows all its details                                            |
+| `rating.e2e.ts`         | The server saves the stars for the right pizza and user; no stars chosen; going back |
+
+Once, and again after every change of the app, build it in `apps/quickpizza-mobile`:
+`npm ci`, then `npm run build:android` or `npm run build:ios`. Then, from the repo root:
+
+```bash
+npm run app:up                    # QuickPizza on http://localhost:3333
+npm run test:quickpizza:android   # with an emulator running
+npm run test:quickpizza:ios       # starts an iPhone simulator itself
+```
+
+Filters go to WebdriverIO: `npm run test:quickpizza:ios -- --spec rating --mochaOpts.grep @smoke`.
+Results are in `mobile/reports/quickpizza/`.
+
+- **Setup and checks over the API.** Each test creates its own user, and after a rating it asks the
+  server what was saved: a thank-you message alone does not prove that.
+- **One list of ids.** Screens use the app's own `testIds.ts`, so an id that the app renames is a
+  compile error here, not a failed run.
+- **Always the newest build.** Appium keeps an installed Android app of the same version, so a rebuilt
+  app would not be tested. `enforceAppInstall` installs it for every session.
+- **iOS Keychain.** The session is stored there and outlives the app's data, so a fresh app also
+  clears the Keychain. Password AutoFill is off, because its "Save Password?" sheet covers the app.
+- **Slower typing on iOS.** At the default speed a character was lost in 9 of 72 tries while the
+  keyboard opened; at 20 keys per second in 0 of 72.
+
 ## How a run works
 
 ```mermaid
@@ -118,8 +155,10 @@ src/components/         parts shown on many screens (AppHeader: menu, cart badge
 src/selectors.ts        the only place that builds locator strings
 src/platform.ts         byPlatform(): picks the Android or iOS value
 src/data/               users, address, card, products
-src/app-files.ts        app version, download and checksum
-config/                 wdio.shared.conf.ts + one file per platform, mocha-hooks.ts (fresh app)
+src/app-files.ts        Sauce Labs app: version, download and checksum
+src/quickpizza/         our own app: its screens, flows and API client
+config/                 wdio.shared.conf.ts → android.ts / ios.ts → a wdio.*.conf.ts per app and
+                        platform; mocha-hooks.ts (fresh app)
 ```
 
 - **Fresh app per test.** `config/mocha-hooks.ts` clears the app data and opens it again, so no cart
@@ -141,11 +180,13 @@ config/                 wdio.shared.conf.ts + one file per platform, mocha-hooks
 
 Priority, the same idea as in Playwright:
 
-1. **Accessibility id** (`a11y('Login button')` → `~Login button`): content-desc on Android,
+1. **testID** (`testId(testIds.login.submit)`) in our own app: made for tests, the same id on both
+   platforms.
+2. **Accessibility id** (`a11y('Login button')` → `~Login button`): content-desc on Android,
    accessibilityIdentifier on iOS. Stable and also helps screen-reader users.
-2. **Resource id** (`resourceId('cartTV')`) on Android, **predicate** (`iosPredicate(...)`) on iOS:
+3. **Resource id** (`resourceId('cartTV')`) on Android, **predicate** (`iosPredicate(...)`) on iOS:
    when the app gives no accessibility id.
-3. **Text**: only when there is nothing else.
+4. **Text**: only when there is nothing else.
 
 Never XPath and never positions on the screen. Screens build locators only through
 `src/selectors.ts`, so a change of strategy touches one file.

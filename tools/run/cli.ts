@@ -60,7 +60,7 @@ function findFiles(): SuiteFiles {
     api: find('tests/api/**/*.spec.ts'),
     tools: find('tests/tools/**/*.spec.ts'),
     py: find('api-python/tests/**/test_*.py'),
-    mobile: find('mobile/tests/**/*.e2e.ts'),
+    mobile: find('mobile/tests/*.e2e.ts'),
     perf: [],
   };
 }

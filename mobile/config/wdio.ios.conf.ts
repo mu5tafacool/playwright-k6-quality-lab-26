@@ -1,99 +1,14 @@
-// iOS: XCUITest driver on a simulator. macOS with Xcode only. The driver starts the simulator
-// itself. Pick another one by name or UDID: IOS_SIMULATOR="iPhone Air" npm run test:ios
+// The Sauce Labs demo app on iOS.
 import './use-ios.ts';
 
-import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { appPath, ensureApp } from '../src/app-files.ts';
-import { sharedConfig } from './wdio.shared.conf.ts';
+import { iosConfig } from './ios.ts';
+import { sauceLabsSuite } from './wdio.shared.conf.ts';
 
-// The first run compiles WebDriverAgent (the helper app that taps and reads the screen) with
-// Xcode, which takes minutes. Later runs reuse the build and start in seconds.
-const FIRST_BUILD_TIMEOUT = 600_000;
-
-// A shared macOS runner can stall: single commands that take 1-2 s on a laptop took over 20 s there,
-// and all of them succeeded in the end. A missing element still fails after its own 10 s wait.
-const TEST_TIMEOUT = 300_000;
-
-// An iPad, because this app cannot close the iPhone keyboard, which then covers the submit buttons.
-const DEFAULT_SIMULATOR = 'iPad mini (A17 Pro)';
-
-// The iOS version CI tests on. Raise it together with the runner image of the mobile-ios job.
-const TESTED_IOS = 'iOS-26-';
-
-/**
- * CI sets WDA_BUILD_DIR and caches the WebDriverAgent build in it: a build found there is used as
- * it is, without compiling. Unset, Xcode keeps the build in its own folder and updates it.
- */
-function webDriverAgentBuild(): Record<string, string | boolean> {
-  const dir = process.env.WDA_BUILD_DIR;
-  if (!dir) return {};
-  const runner = 'Build/Products/Debug-iphonesimulator/WebDriverAgentRunner-Runner.app';
-  return {
-    'appium:derivedDataPath': dir,
-    'appium:usePrebuiltWDA': existsSync(join(dir, runner)),
-  };
-}
-
-interface Simulator {
-  name: string;
-  udid: string;
-}
-
-/**
- * The simulator with this name or UDID, or a clear message instead of a timeout. A name can exist
- * on several iOS versions: the tested one wins, so a laptop runs what CI runs, then the newest.
- */
-function findSimulator(name: string): Simulator {
-  let output: string;
-  try {
-    output = execFileSync('xcrun', ['simctl', 'list', 'devices', 'available', '--json'], {
-      encoding: 'utf8',
-    });
-  } catch {
-    throw new Error('iOS tests need macOS with Xcode and an iOS simulator (xcrun simctl failed).');
-  }
-  const { devices } = JSON.parse(output) as { devices: Record<string, Simulator[]> };
-  const simulators = Object.keys(devices)
-    .filter((runtime) => runtime.includes('.iOS-'))
-    .sort(
-      (a, b) =>
-        Number(b.includes(TESTED_IOS)) - Number(a.includes(TESTED_IOS)) ||
-        b.localeCompare(a, 'en', { numeric: true }),
-    )
-    .flatMap((runtime) => devices[runtime] ?? []);
-  const found = simulators.find((simulator) => simulator.name === name || simulator.udid === name);
-  if (!found) {
-    const names = [...new Set(simulators.map((simulator) => simulator.name))].join(', ');
-    throw new Error(`No simulator named "${name}". Set IOS_SIMULATOR to one of: ${names}`);
-  }
-  return found;
-}
-
-export const config: WebdriverIO.Config = {
-  ...sharedConfig,
-  connectionRetryTimeout: FIRST_BUILD_TIMEOUT,
-  mochaOpts: { ...sharedConfig.mochaOpts, timeout: TEST_TIMEOUT },
-  capabilities: [
-    {
-      platformName: 'iOS',
-      'appium:automationName': 'XCUITest',
-      'appium:udid': findSimulator(process.env.IOS_SIMULATOR ?? DEFAULT_SIMULATOR).udid,
-      'appium:app': appPath('ios'),
-      'appium:wdaLaunchTimeout': FIRST_BUILD_TIMEOUT,
-      ...webDriverAgentBuild(),
-      // A CI machine can need minutes for the first start of a simulator.
-      'appium:simulatorStartupTimeout': 300_000,
-      // Nobody watches the simulator window in CI.
-      'appium:isHeadless': Boolean(process.env.CI),
-      'appium:newCommandTimeout': 120,
-    },
-  ],
-
-  // Runs once before any session: downloads the pinned app if missing.
-  onPrepare: async () => {
-    await ensureApp('ios');
-  },
-};
+export const config = iosConfig(sauceLabsSuite, {
+  path: appPath('ios'),
+  // An iPad, because this app cannot close the iPhone keyboard, which then covers the submit buttons.
+  simulator: 'iPad mini (A17 Pro)',
+  // Downloads the pinned app if it is missing.
+  prepare: async () => void (await ensureApp('ios')),
+});

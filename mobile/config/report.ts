@@ -10,7 +10,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 
 import { browser } from '@wdio/globals';
 
@@ -61,6 +61,10 @@ function issueLink(issue: string): string {
   const { GITHUB_SERVER_URL: server, GITHUB_REPOSITORY: repo } = process.env;
   return server && repo ? `[#${issue}](${server}/${repo}/issues/${issue})` : `#${issue}`;
 }
+
+/** A path as a reader of the repo knows it: mobile/reports/failures. */
+const shownPath = (path: string): string =>
+  relative(join(import.meta.dirname, '../..'), path).replaceAll('\\', '/');
 
 const TAG = /(?:^|\s)@(\w+)/g;
 const KNOWN_ISSUE = /\s*\[known issue #(\d+): ([^\]]+)\]/;
@@ -134,7 +138,7 @@ export async function saveResult(
   appendFileSync(resultsFile, `${JSON.stringify(record)}\n`);
 }
 
-export function reportHooks(reportsDir: string) {
+export function reportHooks(reportsDir: string, heading: string) {
   const { failuresDir, resultsFile, summaryFile } = reportPaths(reportsDir);
   if (isLauncher) {
     for (const old of [failuresDir, resultsFile, summaryFile])
@@ -147,7 +151,7 @@ export function reportHooks(reportsDir: string) {
       await saveResult(reportsDir, test, result);
     },
 
-    /** Runs once in the launcher after all workers: writes reports/summary.md. */
+    /** Runs once in the launcher after all workers: writes summary.md. */
     onComplete(
       _exitCode: number,
       _config: unknown,
@@ -167,7 +171,7 @@ export function reportHooks(reportsDir: string) {
         !r.passed ? '❌' : r.title.includes('@known_issue') ? '⚠️' : '✅';
 
       const lines = [
-        `## Mobile tests (${platform})`,
+        `## ${heading} (${platform})`,
         '',
         `${results.length - failed.length} passed, ${failed.length} failed` +
           (known.length ? ` (${known.length} of the passed confirm a known app bug ⚠️)` : ''),
@@ -184,7 +188,7 @@ export function reportHooks(reportsDir: string) {
         for (const r of failed) lines.push(`- **${readable(r).name}**: ${markdown(r.error ?? '')}`);
         lines.push(
           '',
-          'Screenshot (`.png`) and UI tree (`.xml`) of each failure are in `mobile/reports/failures/` ' +
+          `Screenshot (\`.png\`) and UI tree (\`.xml\`) of each failure are in \`${shownPath(failuresDir)}/\` ` +
             '(CI: the `mobile-reports` artifact).',
         );
       }
