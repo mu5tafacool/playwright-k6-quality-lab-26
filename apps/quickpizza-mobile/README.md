@@ -4,7 +4,7 @@ A small Expo (React Native) app for [QuickPizza](https://github.com/grafana/quic
 for this repo so the Appium suite can test an app whose code we control. It talks to the same
 local server as the web tests and holds no real accounts or data.
 
-Today it has sign-in and a home screen. Pizza recommendation and rating come next.
+A user signs in, asks for a pizza recommendation and rates it with 1 to 5 stars, once per pizza.
 
 ## Requirements
 
@@ -42,8 +42,8 @@ Add `-- --clean` after changing `app.json` to generate the native project again.
 ```text
 src/
   api/         QuickPizza requests; the only place that knows URLs and status codes
-  components/  shared UI (Button)
-  screens/     LoginScreen, HomeScreen
+  components/  shared UI (Screen, Button, ErrorText, PizzaCard)
+  screens/     LoginScreen; SignedIn holds HomeScreen and RatingScreen
   session/     signed-in user, saved in the iOS Keychain / Android Keystore
   config.ts    server address
   testIds.ts   every testID, used by the mobile tests
@@ -54,6 +54,10 @@ scripts/       release builds
 
 - **Server address.** The Android emulator uses `http://10.0.2.2:3333`, the iOS simulator
   `http://localhost:3333`. Set `EXPO_PUBLIC_API_URL` when building to use another one.
+- **The app checks who it is signed in as.** QuickPizza accepts a token it does not know (for
+  example after a server restart) and treats it as its default user, so ratings would go to
+  someone else. On start the app asks who the token belongs to and signs out if it is not the
+  saved user. Without a connection the session stays.
 - **Plain HTTP on Android** is allowed on purpose (`app.json`): the only server is the local one.
   A real app would keep it off.
 - **`android/` and `ios/` are not in git.** They are generated from `app.json`.

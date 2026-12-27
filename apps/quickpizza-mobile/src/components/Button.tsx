@@ -7,9 +7,12 @@ interface ButtonProps {
   onPress: () => void;
   /** Shows a spinner and ignores taps, so one action is never sent twice. */
   busy?: boolean;
+  variant?: 'primary' | 'secondary';
 }
 
-export function Button({ label, testID, onPress, busy = false }: ButtonProps) {
+export function Button({ label, testID, onPress, busy = false, variant = 'primary' }: ButtonProps) {
+  const primary = variant === 'primary';
+  const textColor = primary ? colors.onPrimary : colors.primary;
   return (
     <Pressable
       accessibilityRole="button"
@@ -17,26 +20,26 @@ export function Button({ label, testID, onPress, busy = false }: ButtonProps) {
       accessibilityState={{ disabled: busy, busy }}
       disabled={busy}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, (pressed || busy) && styles.dimmed]}
+      style={({ pressed }) => [
+        styles.button,
+        primary ? styles.primary : styles.secondary,
+        (pressed || busy) && styles.dimmed,
+      ]}
       testID={testID}
     >
       {busy ? (
-        <ActivityIndicator color={colors.onPrimary} />
+        <ActivityIndicator color={textColor} />
       ) : (
-        <Text style={styles.label}>{label}</Text>
+        <Text style={[styles.label, { color: textColor }]}>{label}</Text>
       )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  button: {
-    alignItems: 'center',
-    backgroundColor: colors.primary,
-    borderRadius: 10,
-    justifyContent: 'center',
-    minHeight: 50,
-  },
+  button: { alignItems: 'center', borderRadius: 10, justifyContent: 'center', minHeight: 50 },
+  primary: { backgroundColor: colors.primary },
+  secondary: { borderColor: colors.primary, borderWidth: 1 },
   dimmed: { opacity: 0.7 },
-  label: { color: colors.onPrimary, fontSize: 17, fontWeight: '600' },
+  label: { fontSize: 17, fontWeight: '600' },
 });

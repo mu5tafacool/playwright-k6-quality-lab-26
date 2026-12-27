@@ -9,10 +9,31 @@ export const testIds = {
     password: 'login-password',
     submit: 'login-submit',
     error: 'login-error',
+    notice: 'login-notice',
   },
   home: {
     screen: 'home-screen',
     greeting: 'home-greeting',
     signOut: 'home-sign-out',
+    recommend: 'home-recommend',
+    error: 'home-error',
+  },
+  pizza: {
+    name: 'pizza-name',
+    dough: 'pizza-dough',
+    ingredients: 'pizza-ingredients',
+    calories: 'pizza-calories',
+    vegetarian: 'pizza-vegetarian',
+    rate: 'pizza-rate',
+    rated: 'pizza-rated',
+  },
+  rating: {
+    screen: 'rating-screen',
+    pizzaName: 'rating-pizza-name',
+    /** One per star: rating-star-1 ... rating-star-5. */
+    star: (stars: number) => `rating-star-${stars}`,
+    submit: 'rating-submit',
+    back: 'rating-back',
+    error: 'rating-error',
   },
 } as const;
