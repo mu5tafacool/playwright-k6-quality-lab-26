@@ -11,10 +11,9 @@ const locators = {
 
 class MenuScreen extends BaseScreen {
   protected readonly trait = locators.menu;
-  protected override readonly scrollArea = byPlatform({
-    android: locators.menu,
-    ios: scrollableArea(),
-  });
+  protected override get scrollArea(): string {
+    return byPlatform({ android: locators.menu, ios: scrollableArea() });
+  }
 
   async openLogin(): Promise<void> {
     await this.tap(locators.logIn);

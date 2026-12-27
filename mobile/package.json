@@ -2,12 +2,14 @@
   "name": "@quality-lab/mobile",
   "version": "1.1.1",
   "private": true,
-  "description": "Appium + WebdriverIO tests for the Sauce Labs My Demo App (Android and iOS)",
+  "description": "Appium + WebdriverIO tests for the Sauce Labs My Demo App and our QuickPizza app (Android and iOS)",
   "license": "MIT",
   "type": "module",
   "scripts": {
     "test:android": "wdio run config/wdio.android.conf.ts",
     "test:ios": "wdio run config/wdio.ios.conf.ts",
+    "test:quickpizza:android": "wdio run config/wdio.quickpizza.android.conf.ts",
+    "test:quickpizza:ios": "wdio run config/wdio.quickpizza.ios.conf.ts",
     "typecheck": "tsc --noEmit",
     "fetch-app": "tsx scripts/fetch-app.ts"
   },

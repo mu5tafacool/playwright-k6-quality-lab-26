@@ -13,7 +13,9 @@ export abstract class BaseScreen {
   protected abstract readonly trait: string;
 
   /** Where this screen scrolls. Most screens scroll their content; a list can name itself. */
-  protected readonly scrollArea: string = scrollableArea();
+  protected get scrollArea(): string {
+    return scrollableArea();
+  }
 
   /** Waits for the screen; `timeout` overrides the default wait (for example, the app's cold start). */
   async waitUntilShown(timeout?: number): Promise<this> {
@@ -84,7 +86,7 @@ export abstract class BaseScreen {
    * The iOS keyboard stays open and covers the button at the bottom; a tap there would hit a key
    * instead, without any error. Only the iPad keyboard has a key that closes it.
    */
-  private async closeKeyboard(): Promise<void> {
+  protected async closeKeyboard(): Promise<void> {
     await this.closeNumberPad();
     try {
       await browser.execute('mobile: hideKeyboard');

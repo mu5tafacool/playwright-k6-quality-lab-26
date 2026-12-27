@@ -184,6 +184,7 @@ tag strings against the list and pytest runs with `--strict-markers`.
 | `npm run mobile:emulator`                    | Starts the first Android virtual device          |
 | `npm run mobile:devices`                     | Lists running devices and emulators              |
 | `npm run test:ios`                           | Runs the iOS suite on a simulator (macOS, Xcode) |
+| `npm run test:quickpizza:android` / `:ios`   | Runs the tests of our own QuickPizza app         |
 | `npm run mobile:fetch-app`                   | Downloads the pinned demo app (SHA-256 checked)  |
 | `npm run lint` / `npm run lint:fix`          | Architecture and test-quality rules              |
 | `npm run lint:py`                            | ruff and strict mypy for the Python suite        |
@@ -220,6 +221,7 @@ src/
 tests/
   api/  setup/  tools/  ui/
 api-python/     pytest API suite (client, pydantic models, fixtures)
+apps/quickpizza-mobile/  our own Expo app for QuickPizza (own packages)
 mobile/         Appium + WebdriverIO Android and iOS suite (own npm workspace)
 tools/
   run/          npm run qa: one command and option set for every runner

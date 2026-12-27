@@ -11,6 +11,10 @@ export const a11y = (label: string): string => `~${label}`;
 /** Android resource id, for elements the app gives no accessibility id. */
 export const resourceId = (name: string): string => `id=${androidPackage}:id/${name}`;
 
+/** testID of a React Native app: a resource id without a package on Android, the accessibility id on iOS. */
+export const testId = (id: string): string =>
+  byPlatform({ android: `android=new UiSelector().resourceId("${id}")`, ios: a11y(id) });
+
 /** iOS predicate, for elements the app gives no accessibility id. Runs natively, unlike XPath. */
 export const iosPredicate = (predicate: string): string => `-ios predicate string:${predicate}`;
 

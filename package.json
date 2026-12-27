@@ -33,6 +33,8 @@
     "mobile:fetch-app": "npm run fetch-app -w mobile --",
     "test:mobile": "npm run test:android -w mobile",
     "test:ios": "npm run test:ios -w mobile --",
+    "test:quickpizza:android": "npm run test:quickpizza:android -w mobile --",
+    "test:quickpizza:ios": "npm run test:quickpizza:ios -w mobile --",
     "mobile:devices": "adb devices",
     "mobile:emulator": "emulator -avd \"$(emulator -list-avds | head -n 1)\" -no-snapshot-save"
   },

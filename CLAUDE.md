@@ -106,6 +106,11 @@ Pick tags by reading what the test checks, not by its file name:
   of `BaseScreen`) / components (`src/components`) → `src/selectors.ts`.
 - Specs never call `$`, `$$`, `browser` or `driver`; they use screens and flows, imported with the
   `@mobile/` alias. ESLint enforces this.
+- Two apps, one framework: the Sauce Labs demo app (`src/`, `tests/*.e2e.ts`) and our own
+  QuickPizza app (`src/quickpizza`, `tests/quickpizza`). Code that both use (`BaseScreen`,
+  `src/flows/app.ts`, `src/selectors.ts`, `config/`) is tested with both after a change.
+- Our own app: find elements with `testId()` and the app's `testIds.ts`, create users with
+  `registerUser()`, and check saved data over the API. Rebuild the app after changing it.
 - Build every locator with `src/selectors.ts`. Priority: accessibility id (`a11y`) → resource id
   (`resourceId`) → text; on iOS a predicate (`iosPredicate`) where there is no id. Never XPath,
   never screen coordinates (one documented exception: `closeNumberPad` in `BaseScreen`).
@@ -119,17 +124,20 @@ Pick tags by reading what the test checks, not by its file name:
 - App bugs: `knownIssue(title, { issue, bug, tags }, body)` from `@mobile/known-issue.ts`, with
   the GitHub issue number. A bug in one app only also gets `on: 'ios'` or `on: 'android'`. Never
   `.skip`.
-- The app version and its SHA-256 are pinned in `mobile/app.config.json`; update both together.
-- Only test the Sauce Labs demo app on an emulator, a simulator or a test device.
+- The Sauce Labs app version and its SHA-256 are pinned in `mobile/app.config.json`; update both together.
+- Only test the Sauce Labs demo app and our own QuickPizza app, on an emulator, a simulator or a test device.
 - Before a commit: `npm run typecheck -w mobile`. For any change under `mobile/src` or
   `mobile/tests` also `npm run test:mobile` (with an emulator running) and `npm run test:ios`:
   pull requests do not run iOS, so an iOS failure would only show after the merge.
+- For our own app the commands are `npm run test:quickpizza:android` and `test:quickpizza:ios`; CI
+  does not run them yet.
 
 ## Safety and privacy
 
 - Only test the local QuickPizza (`http://localhost:3333`). Never point UI, API or k6 tests at
   a real website.
-- The mobile suite only tests the Sauce Labs My Demo App, a public demo app.
+- The mobile suite only tests the Sauce Labs My Demo App, a public demo app, and our own app in
+  `apps/quickpizza-mobile`, which talks to the local QuickPizza.
 - No secrets, tokens, real credentials or personal data in code, logs, reports or commits.
   `.env` stays out of git.
 - Write all code fresh; do not copy code from other projects or employers.
