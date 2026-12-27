@@ -1,12 +1,12 @@
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { HomeScreen } from './screens/HomeScreen';
 import { LoginScreen } from './screens/LoginScreen';
+import { SignedIn } from './screens/SignedIn';
 import { useSession } from './session/useSession';
 import { colors } from './theme';
 
 export function App() {
-  const { session, loading, signIn, signOut } = useSession();
+  const { session, loading, expired, signIn, signOut, expire } = useSession();
 
   return (
     <View style={styles.app}>
@@ -14,9 +14,9 @@ export function App() {
       {loading ? (
         <ActivityIndicator color={colors.primary} style={styles.loading} />
       ) : session ? (
-        <HomeScreen onSignOut={() => void signOut()} username={session.username} />
+        <SignedIn onExpired={expire} onSignOut={() => void signOut()} session={session} />
       ) : (
-        <LoginScreen onSignIn={signIn} />
+        <LoginScreen expired={expired} onSignIn={signIn} />
       )}
     </View>
   );

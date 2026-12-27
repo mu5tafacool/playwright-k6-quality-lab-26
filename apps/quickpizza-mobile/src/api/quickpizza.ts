@@ -5,6 +5,18 @@ export interface Credentials {
   password: string;
 }
 
+export interface Recommendation {
+  pizza: {
+    id: number;
+    name: string;
+    dough: { name: string };
+    ingredients: { ID: number; name: string }[];
+  };
+  /** Per slice. */
+  calories: number;
+  vegetarian: boolean;
+}
+
 /** Why a request failed, so a screen can choose its message without knowing HTTP. */
 export type ApiFailure = 'unauthorized' | 'unreachable' | 'unexpected';
 
@@ -17,19 +29,36 @@ export class ApiError extends Error {
 
 /** Returns the user's token. */
 export async function login(credentials: Credentials): Promise<string> {
-  const body = await post<{ token?: string }>('/api/users/token/login', credentials);
+  const body = await post<{ token?: string }>('/api/users/token/login', { data: credentials });
   if (!body.token) throw new ApiError('unexpected');
   return body.token;
 }
 
-async function post<T>(path: string, data: unknown): Promise<T> {
+/** The name of the user this token belongs to. */
+export async function whoAmI(token: string): Promise<string> {
+  const body = await post<{ username: string }>('/api/users/token/authenticate', { token });
+  return body.username;
+}
+
+export function recommendPizza(token: string): Promise<Recommendation> {
+  return post('/api/pizza', { token, data: {} });
+}
+
+export async function ratePizza(token: string, pizzaId: number, stars: number): Promise<void> {
+  await post('/api/ratings', { token, data: { pizza_id: pizzaId, stars } });
+}
+
+async function post<T>(path: string, options: { token?: string; data?: unknown }): Promise<T> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (options.token) headers.Authorization = `Token ${options.token}`;
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
     const response = await fetch(`${API_URL}${path}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
+      headers,
+      body: options.data === undefined ? undefined : JSON.stringify(options.data),
       signal: controller.signal,
     }).catch(() => {
       throw new ApiError('unreachable');
