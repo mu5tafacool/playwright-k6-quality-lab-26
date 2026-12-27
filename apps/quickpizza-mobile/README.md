@@ -1,7 +1,8 @@
 # QuickPizza mobile
 
 A small Expo (React Native) app for [QuickPizza](https://github.com/grafana/quickpizza), written
-for this repo so the Appium suite can test an app whose code we control. It talks to the same
+for this repo so the [Appium suite](../../mobile/README.md#quickpizza-app) can test an app whose code
+we control. It talks to the same
 local server as the web tests and holds no real accounts or data.
 
 A user signs in, asks for a pizza recommendation and rates it with 1 to 5 stars, once per pizza.
