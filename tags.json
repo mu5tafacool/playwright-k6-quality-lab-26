@@ -68,6 +68,10 @@
     "payment": {
       "group": "scenario",
       "description": "Entering a card and paying."
+    },
+    "experiment": {
+      "group": "scenario",
+      "description": "The A/B test: which variant a user gets and which events are saved."
     }
   }
 }

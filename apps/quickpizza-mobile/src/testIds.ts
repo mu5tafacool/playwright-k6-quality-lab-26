@@ -16,6 +16,8 @@ export const testIds = {
     greeting: 'home-greeting',
     signOut: 'home-sign-out',
     recommend: 'home-recommend',
+    quickVegetarian: 'home-quick-vegetarian',
+    quickLight: 'home-quick-light',
     error: 'home-error',
   },
   pizza: {

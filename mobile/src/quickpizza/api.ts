@@ -2,6 +2,7 @@
 // what the server really saved.
 import type { Credentials, Pizza, Rating } from '../../../src/api/types.ts';
 import { buildUser } from '../../../src/data/userFactory.ts';
+import { variantOf, type Variant } from '../../../tools/ab-server/experiment.ts';
 
 /** The server the app is built for, as seen from this computer (see src/config.ts of the app). */
 export const SERVER_URL = 'http://localhost:3333';
@@ -17,9 +18,19 @@ async function request<T>(method: 'GET' | 'POST', path: string, data?: unknown, 
   return (await response.json()) as T;
 }
 
-/** A user of its own for every test, so no test sees the ratings of another. */
-export async function registerUser(): Promise<Credentials> {
-  const user = buildUser();
+/** The A/B group comes from the name, so a test picks a group by picking a name. */
+function buildUserIn(variant: Variant): Credentials {
+  let user = buildUser();
+  while (variantOf(user.username) !== variant) user = buildUser();
+  return user;
+}
+
+/**
+ * A user of its own for every test, so no test sees the ratings of another. In group A unless the
+ * test is about B, so every run of a test sees the same home screen.
+ */
+export async function registerUser(variant: Variant = 'A'): Promise<Credentials> {
+  const user = buildUserIn(variant);
   await request('POST', '/api/users', user);
   return user;
 }
