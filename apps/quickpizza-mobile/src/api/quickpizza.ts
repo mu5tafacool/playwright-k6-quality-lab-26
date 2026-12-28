@@ -40,8 +40,14 @@ export async function whoAmI(token: string): Promise<string> {
   return body.username;
 }
 
-export function recommendPizza(token: string): Promise<Recommendation> {
-  return post('/api/pizza', { token, data: {} });
+/** What the pizza must be like. Empty means any pizza. */
+export interface PizzaWishes {
+  mustBeVegetarian?: boolean;
+  maxCaloriesPerSlice?: number;
+}
+
+export function recommendPizza(token: string, wishes: PizzaWishes): Promise<Recommendation> {
+  return post('/api/pizza', { token, data: wishes });
 }
 
 export async function ratePizza(token: string, pizzaId: number, stars: number): Promise<void> {
