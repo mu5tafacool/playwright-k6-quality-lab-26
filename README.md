@@ -178,18 +178,19 @@ tag strings against the list and pytest runs with `--strict-markers`.
 
 ### Other commands
 
-| Command                                      | What it does                                     |
-| -------------------------------------------- | ------------------------------------------------ |
-| `npm run triage`                             | Explain the last run's failures                  |
-| `npm run mobile:emulator`                    | Starts the first Android virtual device          |
-| `npm run mobile:devices`                     | Lists running devices and emulators              |
-| `npm run test:ios`                           | Runs the iOS suite on a simulator (macOS, Xcode) |
-| `npm run test:quickpizza:android` / `:ios`   | Runs the tests of our own QuickPizza app         |
-| `npm run mobile:fetch-app`                   | Downloads the pinned demo app (SHA-256 checked)  |
-| `npm run lint` / `npm run lint:fix`          | Architecture and test-quality rules              |
-| `npm run lint:py`                            | ruff and strict mypy for the Python suite        |
-| `DEBUG=qa npx playwright test --project=api` | API debug logs (secrets redacted)                |
-| `TEST_ENV=local\|ci\|remote`                 | Timeout profile                                  |
+| Command                                      | What it does                                        |
+| -------------------------------------------- | --------------------------------------------------- |
+| `npm run triage`                             | Explain the last run's failures                     |
+| `npm run mobile:emulator`                    | Starts the first Android virtual device             |
+| `npm run mobile:devices`                     | Lists running devices and emulators                 |
+| `npm run test:ios`                           | Runs the iOS suite on a simulator (macOS, Xcode)    |
+| `npm run test:quickpizza:android` / `:ios`   | Runs the tests of our own QuickPizza app            |
+| `npm run ab:server`                          | Starts the app's [A/B test](docs/ab-test.md) server |
+| `npm run mobile:fetch-app`                   | Downloads the pinned demo app (SHA-256 checked)     |
+| `npm run lint` / `npm run lint:fix`          | Architecture and test-quality rules                 |
+| `npm run lint:py`                            | ruff and strict mypy for the Python suite           |
+| `DEBUG=qa npx playwright test --project=api` | API debug logs (secrets redacted)                   |
+| `TEST_ENV=local\|ci\|remote`                 | Timeout profile                                     |
 
 The short scripts still work: `npm test`, `test:ui`, `test:api`, `test:py`, `test:mobile`,
 `perf:smoke`, `perf:load`, `perf:stress`.

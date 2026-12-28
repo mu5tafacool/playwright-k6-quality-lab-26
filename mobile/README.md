@@ -101,6 +101,7 @@ control. They run locally; CI does not build the app yet, and `npm run qa` does 
 | `login.e2e.ts`          | Sign in, wrong password, empty fields, sign out; the session survives a restart      |
 | `recommendation.e2e.ts` | A recommended pizza shows all its details                                            |
 | `rating.e2e.ts`         | The server saves the stars for the right pizza and user; no stars chosen; going back |
+| `experiment.e2e.ts`     | The [A/B test](../docs/ab-test.md): right variant, right events, safe when it fails  |
 
 Once, and again after every change of the app, build it in `apps/quickpizza-mobile`:
 `npm ci`, then `npm run build:android` or `npm run build:ios`. Then, from the repo root:
@@ -116,6 +117,8 @@ Results are in `mobile/reports/quickpizza/`.
 
 - **Setup and checks over the API.** Each test creates its own user, and after a rating it asks the
   server what was saved: a thank-you message alone does not prove that.
+- **A/B server.** The run starts its own (`tools/ab-server`, port 3334). Users are in group A unless
+  a test asks for B, so every run of a test sees the same home screen.
 - **One list of ids.** Screens use the app's own `testIds.ts`, so an id that the app renames is a
   compile error here, not a failed run.
 - **Always the newest build.** Appium keeps an installed Android app of the same version, so a rebuilt

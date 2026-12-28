@@ -6,6 +6,7 @@ we control. It talks to the same
 local server as the web tests and holds no real accounts or data.
 
 A user signs in, asks for a pizza recommendation and rates it with 1 to 5 stars, once per pizza.
+Half of the users also see quick choices: the app's [A/B test](../../docs/ab-test.md).
 
 ## Requirements
 
@@ -42,7 +43,8 @@ Add `-- --clean` after changing `app.json` to generate the native project again.
 
 ```text
 src/
-  api/         QuickPizza requests; the only place that knows URLs and status codes
+  api/         QuickPizza and A/B server requests; the only place that knows URLs and status codes
+  experiment/  the user's variant in the A/B test, and its events
   components/  shared UI (Screen, Button, ErrorText, PizzaCard)
   screens/     LoginScreen; SignedIn holds HomeScreen and RatingScreen
   session/     signed-in user, saved in the iOS Keychain / Android Keystore
@@ -55,6 +57,7 @@ scripts/       release builds
 
 - **Server address.** The Android emulator uses `http://10.0.2.2:3333`, the iOS simulator
   `http://localhost:3333`. Set `EXPO_PUBLIC_API_URL` when building to use another one.
+  The A/B server is on port 3334 of the same computer (`EXPO_PUBLIC_AB_URL`); the app works without it.
 - **The app checks who it is signed in as.** QuickPizza accepts a token it does not know (for
   example after a server restart) and treats it as its default user, so ratings would go to
   someone else. On start the app asks who the token belongs to and signs out if it is not the
