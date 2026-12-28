@@ -11,6 +11,7 @@
     "version:set": "npm version --no-git-tag-version --workspaces --include-workspace-root",
     "app:up": "docker compose up -d --wait",
     "app:down": "docker compose down",
+    "ab:server": "tsx tools/ab-server/cli.ts",
     "test": "playwright test",
     "test:ui": "playwright test --project=ui",
     "test:api": "playwright test --project=api",
