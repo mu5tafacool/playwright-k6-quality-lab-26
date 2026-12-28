@@ -2,7 +2,7 @@
 import './use-ios.ts';
 
 import { iosConfig } from './ios.ts';
-import { builtApp, checkQuickPizza } from './quickpizza.ts';
+import { builtApp, prepareQuickPizza } from './quickpizza.ts';
 import { quickPizzaSuite } from './wdio.shared.conf.ts';
 
 export const config = iosConfig(quickPizzaSuite, {
@@ -15,5 +15,5 @@ export const config = iosConfig(quickPizzaSuite, {
     // opened ("qa_x" became "q_x"); waiting for the keyboard first did not help, typing slower did.
     'appium:maxTypingFrequency': 20,
   },
-  prepare: () => checkQuickPizza('ios'),
+  prepare: () => prepareQuickPizza('ios'),
 });
