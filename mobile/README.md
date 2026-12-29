@@ -109,8 +109,10 @@ Once, and again after every change of the app, build it in `apps/quickpizza-mobi
 ```bash
 npm run app:up                    # QuickPizza on http://localhost:3333
 npm run test:quickpizza:android   # with an emulator running
-npm run test:quickpizza:ios       # starts an iPhone simulator itself
+npm run test:quickpizza:ios       # starts the iPhone 17 Pro simulator itself
 ```
+
+For another iPhone, name it: `IOS_SIMULATOR="iPhone 18 Pro" npm run test:quickpizza:ios`.
 
 On Android `npm run qa -- app --tag smoke` takes the same options as the other suites. On iOS filters
 go to WebdriverIO: `npm run test:quickpizza:ios -- --spec rating --mochaOpts.grep @smoke`.
