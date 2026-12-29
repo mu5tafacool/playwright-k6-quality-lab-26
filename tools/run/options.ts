@@ -5,11 +5,11 @@
 import { parseArgs } from 'node:util';
 import vocabulary from '../../tags.json';
 
-export const SUITES = ['ui', 'api', 'tools', 'py', 'mobile', 'perf'] as const;
+export const SUITES = ['ui', 'api', 'tools', 'py', 'mobile', 'app', 'perf'] as const;
 export type Suite = (typeof SUITES)[number];
 
 /** `all` runs every test suite. Load tests (perf) only run when named. */
-export const ALL_SUITES: readonly Suite[] = ['ui', 'api', 'tools', 'py', 'mobile'];
+export const ALL_SUITES: readonly Suite[] = ['ui', 'api', 'tools', 'py', 'mobile', 'app'];
 
 export const PERF_PROFILES = ['smoke', 'load', 'stress'] as const;
 export type PerfProfile = (typeof PERF_PROFILES)[number];

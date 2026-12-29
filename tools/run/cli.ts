@@ -2,7 +2,7 @@
  * One command for every suite: npm run qa -- <suites> [options]. Run with --help for examples.
  *
  * It maps the same options to each runner (Playwright, pytest, WebdriverIO, k6), prints the exact
- * command before running it, checks that the app or device is there first, and ends with a
+ * command before running it, checks that QuickPizza or the device is there first, and ends with a
  * summary. Suites named on the command line must run; suites that come from `all` are skipped,
  * with the reason, when they cannot run (for example mobile without an emulator).
  */
@@ -21,7 +21,8 @@ Run any test suite with one command shape.
 
   npm run qa -- <suites> [options]
 
-Suites   all (default: ui, api, tools, py, mobile), ui, api, tools, py, mobile, perf
+Suites   all (default) = ui, api, tools, py, mobile (Sauce Labs app), app (our QuickPizza app)
+         perf runs only when named
 
 Select
   -t, --tag <a,b>        tests with tag a OR b; repeat --tag for AND   --tag smoke
@@ -61,6 +62,7 @@ function findFiles(): SuiteFiles {
     tools: find('tests/tools/**/*.spec.ts'),
     py: find('api-python/tests/**/test_*.py'),
     mobile: find('mobile/tests/*.e2e.ts'),
+    app: find('mobile/tests/quickpizza/*.e2e.ts'),
     perf: [],
   };
 }
@@ -76,7 +78,7 @@ const succeeds = (command: string, args: string[]): boolean =>
 
 async function missing(need: Need): Promise<string | undefined> {
   switch (need) {
-    case 'app':
+    case 'quickpizza':
       try {
         await fetch(env.baseUrl, { signal: AbortSignal.timeout(3_000) });
         return undefined;
@@ -95,6 +97,10 @@ async function missing(need: Need): Promise<string | undefined> {
         ? undefined
         : 'no Android device or emulator is connected. Start one with: npm run mobile:emulator';
     }
+    case 'apk':
+      return existsSync(path.join(root, 'apps/quickpizza-mobile/build/QuickPizza.apk'))
+        ? undefined
+        : 'the app is not built. In apps/quickpizza-mobile run: npm ci && npm run build:android';
     case 'uv':
       return succeeds('uv', ['--version'])
         ? undefined
@@ -138,10 +144,10 @@ async function main(): Promise<number> {
       runnable.push(step);
       continue;
     }
-    // A missing app or browser is a setup error, so it always stops the run. A missing device or
-    // tool only skips its own suite, and only when that suite came from `all`.
+    // A missing QuickPizza or browser is a setup error, so it always stops the run. A missing
+    // device, build or tool only skips its own suite, and only when that suite came from `all`.
     const message = [...problems.values()].join('; ');
-    const setupError = problems.has('app') || problems.has('browser');
+    const setupError = problems.has('quickpizza') || problems.has('browser');
     if (setupError || !options.fromAll) throw new UsageError(`${labelOf(step)}: ${message}`);
     results.push({ label: labelOf(step), outcome: `skipped: ${message}`, ok: true });
   }
