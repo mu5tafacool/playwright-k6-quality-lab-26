@@ -94,7 +94,7 @@ Select Android tests with the repo's `qa` command (see the root README, "Running
 ## QuickPizza app
 
 Tests for the app in [`apps/quickpizza-mobile`](../apps/quickpizza-mobile/README.md), whose code we
-control. They run locally; CI does not build the app yet, and `npm run qa` does not cover them.
+control. CI builds the app and runs them on Android; on iOS they run locally.
 
 | Spec                    | Behaviour                                                                            |
 | ----------------------- | ------------------------------------------------------------------------------------ |
@@ -112,7 +112,8 @@ npm run test:quickpizza:android   # with an emulator running
 npm run test:quickpizza:ios       # starts an iPhone simulator itself
 ```
 
-Filters go to WebdriverIO: `npm run test:quickpizza:ios -- --spec rating --mochaOpts.grep @smoke`.
+On Android `npm run qa -- app --tag smoke` takes the same options as the other suites. On iOS filters
+go to WebdriverIO: `npm run test:quickpizza:ios -- --spec rating --mochaOpts.grep @smoke`.
 Results are in `mobile/reports/quickpizza/`.
 
 - **Setup and checks over the API.** Each test creates its own user, and after a rating it asks the
@@ -241,16 +242,17 @@ not only against the tests:
 | No `.only` / `.skip`; app bugs use `knownIssue()`         | ESLint (`no-restricted-syntax`)  |
 | Specs import framework code with `@mobile/`, not `../src` | ESLint (`no-restricted-imports`) |
 | `src/` never imports from `tests/`                        | ESLint (`no-restricted-imports`) |
-| Mobile types are checked when `mobile/` files change      | husky pre-commit hook            |
+| Mobile types are checked when files the suite uses change | husky pre-commit hook            |
 
 ## CI
 
-Two jobs in two workflows run the same specs, each with every test.
+Two jobs run the Sauce Labs specs, one per platform; a third builds and tests our own app.
 
-| Job          | Runner            | Device                                                                                                                                 |
-| ------------ | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `mobile`     | Ubuntu with KVM   | Android 14 (API 34) emulator from [android-emulator-runner](https://github.com/ReactiveCircus/android-emulator-runner), animations off |
-| `mobile-ios` | macOS 26 (pinned) | iPad mini simulator that comes with the runner's Xcode                                                                                 |
+| Job                 | Runner            | Device                                                                                                                                 |
+| ------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `mobile`            | Ubuntu with KVM   | Android 14 (API 34) emulator from [android-emulator-runner](https://github.com/ReactiveCircus/android-emulator-runner), animations off |
+| `mobile-quickpizza` | Ubuntu with KVM   | The same emulator, with QuickPizza next to it                                                                                          |
+| `mobile-ios`        | macOS 26 (pinned) | iPad mini simulator that comes with the runner's Xcode                                                                                 |
 
 - **Android** (`ci.yml`) runs on pull requests that change `mobile/`, `tags.json`, the lockfile or the
   workflow, on every push to `main` and every night. The required check `ci-gate` needs it.
@@ -259,10 +261,14 @@ Two jobs in two workflows run the same specs, each with every test.
   is red with a cancelled `mobile-ios` job; re-run it later. Before merging a mobile change, run
   `npm run test:ios` locally, or start the workflow on your branch (Actions > iOS > Run workflow).
   The nightly gets three chances a day to find a runner and stops after the first green run.
+- **QuickPizza app** (`mobile-quickpizza` in `ci.yml`) also runs when the app, the A/B server or the test
+  users change, and `ci-gate` needs it. It builds the app only when its files changed; otherwise it
+  tests the cached APK. iOS stays local: GitHub's macOS runners have no Docker to run QuickPizza.
 
+Both Android jobs start the emulator with one shared action (`.github/actions/android-emulator`).
 The app files, the Android emulator snapshot and the compiled WebDriverAgent are cached.
 Each job adds its run summary to the job page and uploads its logs, plus the screenshot and UI
-tree of every failed test, as `mobile-reports` or `mobile-ios-reports`.
+tree of every failed test, as `mobile-reports`, `mobile-quickpizza-reports` or `mobile-ios-reports`.
 
 ## Updating
 

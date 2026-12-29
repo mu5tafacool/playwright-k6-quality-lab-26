@@ -10,7 +10,8 @@ Android and iOS tests with **Appium + WebdriverIO**.
 The web system under test is [QuickPizza](https://github.com/grafana/quickpizza), an open-source
 demo app by Grafana, running locally in Docker. The mobile suite tests the
 [Sauce Labs My Demo App](https://github.com/saucelabs/my-demo-app-android), an open-source demo
-shop, on an Android emulator and an iOS simulator. Nothing in this repo touches a real production system.
+shop, and [our own small app for QuickPizza](apps/quickpizza-mobile/README.md), on an Android
+emulator and an iOS simulator. Nothing in this repo touches a real production system.
 
 ## See it in action
 
@@ -122,7 +123,7 @@ Requirements: Node.js 26 (see `.nvmrc`; with nvm run `nvm use`), Docker. For the
 npm ci
 npx playwright install chromium
 npm run app:up        # starts QuickPizza on http://localhost:3333
-npm run test:smoke    # smoke tests of every suite (mobile only when an emulator runs)
+npm run test:smoke    # smoke tests of every suite (mobile and app only when an emulator runs)
 npm run qa            # everything
 npm run report        # opens the Playwright HTML report
 ```
@@ -135,7 +136,7 @@ One command shape for every suite. It prints the real runner command before it r
 learn the Playwright, pytest and WebdriverIO commands underneath.
 
 ```bash
-npm run qa -- <suites> [options]      # suites: all (default), ui, api, tools, py, mobile, perf
+npm run qa -- <suites> [options]      # suites: all (default), ui, api, tools, py, mobile, app, perf
 npm run qa -- --help                  # every option with examples
 ```
 
@@ -154,6 +155,9 @@ npm run qa -- --help                  # every option with examples
 | Only tests affected by your changes | `npm run test:changed`                                   |
 | See what would run, without running | `npm run qa -- api --tag smoke --list` (or `--dry`)      |
 | k6 load test                        | `npm run qa -- perf --profile load`                      |
+
+`mobile` is the Sauce Labs app and `app` is our own QuickPizza app, both on Android; `app` tests the
+last [build](apps/quickpizza-mobile/README.md#build-and-run), so build again after changing it.
 
 Suites named on the command line must run: a missing emulator or a wrong file name is an error
 with a hint. Suites that come from `all` are skipped with the reason instead, and the run ends
@@ -226,9 +230,11 @@ apps/quickpizza-mobile/  our own Expo app for QuickPizza (own packages)
 mobile/         Appium + WebdriverIO Android and iOS suite (own npm workspace)
 tools/
   run/          npm run qa: one command and option set for every runner
+  ab-server/    local server for the app's A/B test
+  version/      npm run version:set: one version in every package
   triage/       failure triage (rules + optional Claude second opinion)
 tags.json       the test tags every suite uses
-.github/        CI workflow, PR and issue templates, CODEOWNERS
+.github/        CI workflows, shared Android emulator action, PR and issue templates, CODEOWNERS
 .claude/skills/ step-by-step workflow for adding a test (used by AI assistants)
 CLAUDE.md       project rules for AI assistants
 ```
@@ -279,12 +285,15 @@ job page.
 - **Each pull request runs what it can break.** A `setup` job reads the changed files
   ([paths-filter](https://github.com/dorny/paths-filter)): the `test` job (lint and the
   Playwright suite) always runs; pytest, Android and k6 run when their folders, `tags.json`,
-  `docker-compose.yml` or the workflow change. A filter on the job, not on the workflow, matters:
+  `docker-compose.yml` or the workflow change. The tests of our own app also run when the app or the
+  A/B server changes. A filter on the job, not on the workflow, matters:
   a check that never starts would block the merge.
 - **One required check gates every job.** `ci-gate` waits for all jobs and is green only if
   each one passed or was skipped by its filter; a job that never got a runner blocks the merge.
   The ruleset asks only for `ci-gate`, so a broken Android or k6 run blocks the merge
   too, and a new job is added in the workflow alone.
+- **Our own app is built in CI only when it changed.** The Android build is cached under the hash of
+  the app's files, so a pull request that changes only tests, and every night, tests the saved build.
 - **iOS runs beside the gate, not in it.** GitHub often has no free macOS runner and drops the job
   after 15 minutes, which says nothing about the code. So iOS has its own workflow and badge
   (`ios.yml`): every iOS test runs when a mobile change lands on `main` and every night. The price:
@@ -294,7 +303,8 @@ job page.
 - **Releases mark finished milestones.** A version is tagged on `main` after a green nightly
   ([semver](https://semver.org): a new platform or suite is a minor version). Its notes are
   generated from the merged pull requests, grouped by label (`.github/release.yml`).
-  `npm run version:set -- 1.1.0` (or `minor`) updates every package.json and the lockfile at once.
+  `npm run version:set -- 1.1.0` (or `minor`) updates every package, both
+  lockfiles and the version inside the app at once.
 
 ## One API, two languages
 
@@ -378,7 +388,7 @@ Rules are checked by tools, so they hold no matter who (or which AI assistant) w
 | Python code is typed and linted (when `api-python/` changes) | husky pre-commit hook (ruff, mypy)     |
 | Mobile specs never call `$`/`$$` or the driver; no `.skip`   | ESLint (`no-restricted-syntax`)        |
 | Tags exist in `tags.json`                                    | TypeScript, ESLint, `--strict-markers` |
-| Mobile types are checked (when `mobile/` changes)            | husky pre-commit hook                  |
+| Mobile types are checked (when files it uses change)         | husky pre-commit hook                  |
 | Nothing reaches `main` without a green pull request          | GitHub ruleset and required checks     |
 
 The ruleset on `main` asks for a pull request, one approval from a code owner and one green
@@ -421,6 +431,7 @@ from other people never run it.
 - [x] Python pytest API suite ([api-python](api-python/README.md))
 - [x] Appium mobile tests on the Sauce Labs demo app ([mobile](mobile/README.md))
 - [x] iOS run of the same mobile suite (XCUITest), locally and in CI
+- [x] Our own Expo app for QuickPizza with an A/B test, built and tested in CI on Android
 
 ## Author
 

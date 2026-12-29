@@ -129,8 +129,9 @@ Pick tags by reading what the test checks, not by its file name:
 - Before a commit: `npm run typecheck -w mobile`. For any change under `mobile/src` or
   `mobile/tests` also `npm run test:mobile` (with an emulator running) and `npm run test:ios`:
   pull requests do not run iOS, so an iOS failure would only show after the merge.
-- For our own app the commands are `npm run test:quickpizza:android` and `test:quickpizza:ios`; CI
-  does not run them yet.
+- For our own app the commands are `npm run test:quickpizza:android` and `test:quickpizza:ios`. CI
+  builds the app and runs the Android ones; the iOS ones run only locally, so run them before a pull
+  request that changes the app or its tests.
 
 ## Safety and privacy
 
