@@ -61,6 +61,7 @@ jobs:
       nightly: ${{ steps.read.outputs.nightly }}
       python: ${{ github.event_name != 'pull_request' || steps.filter.outputs.python == 'true' }}
       mobile: ${{ github.event_name != 'pull_request' || steps.filter.outputs.mobile == 'true' }}
+      mobile-quickpizza: ${{ github.event_name != 'pull_request' || steps.filter.outputs.mobile-quickpizza == 'true' }}
       perf: ${{ github.event_name != 'pull_request' || steps.filter.outputs.perf == 'true' }}
     steps:
       - uses: actions/checkout@v7
@@ -99,11 +100,19 @@ jobs:
             python:
               - *shared
               - 'api-python/**'
-            mobile:
+            mobile: &mobile
               - *shared
               - 'mobile/**'
+              - '.github/actions/android-emulator/**'
               - package-lock.json
               - .nvmrc
+            # Its tests also use the app's ids, the A/B server and the web suite's users and types.
+            mobile-quickpizza:
+              - *mobile
+              - 'apps/quickpizza-mobile/**'
+              - 'tools/ab-server/**'
+              - 'src/data/**'
+              - src/api/types.ts
             perf:
               - *shared
               - 'perf/**'
@@ -218,17 +227,12 @@ jobs:
           retention-days: 14
 
   mobile:
-    # Native Android app tests (Appium + WebdriverIO) on an emulator. Linux runners support
-    # hardware acceleration (KVM), so the emulator is fast enough without a macOS runner.
+    # The Sauce Labs demo app on Android (Appium + WebdriverIO).
     # The iOS app has its own workflow, ios.yml.
     needs: setup
     if: needs.setup.outputs.mobile == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      API_LEVEL: 34
-      TARGET: google_apis
-      ARCH: x86_64
     steps:
       - uses: actions/checkout@v7
 
@@ -247,44 +251,9 @@ jobs:
           key: mobile-app-${{ hashFiles('mobile/app.config.json') }}
       - run: npm run mobile:fetch-app
 
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
-            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-
-      # First run creates the emulator and saves a booted snapshot; later runs start from it.
-      - uses: actions/cache@v6
-        id: avd-cache
-        with:
-          path: |
-            ~/.android/avd/*
-            ~/.android/adb*
-          key: avd-${{ env.API_LEVEL }}-${{ env.TARGET }}-${{ env.ARCH }}
-
-      # android-emulator-runner publishes no floating major tag we rely on; pin the release commit.
-      - name: Create emulator snapshot
-        if: steps.avd-cache.outputs.cache-hit != 'true'
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        with:
-          api-level: ${{ env.API_LEVEL }}
-          target: ${{ env.TARGET }}
-          arch: ${{ env.ARCH }}
-          force-avd-creation: false
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          disable-animations: false
-          script: echo "Emulator snapshot created."
-
       - name: Mobile tests
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        uses: ./.github/actions/android-emulator
         with:
-          api-level: ${{ env.API_LEVEL }}
-          target: ${{ env.TARGET }}
-          arch: ${{ env.ARCH }}
-          force-avd-creation: false
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          disable-animations: true
           script: npm run test:mobile
 
       - name: Add results to the job page
@@ -298,6 +267,83 @@ jobs:
         with:
           name: mobile-reports
           path: mobile/reports/
+          retention-days: 14
+
+  mobile-quickpizza:
+    # Our own Expo app on Android: build it, then test it against QuickPizza. Local only on iOS,
+    # because GitHub's macOS runners have no Docker for QuickPizza.
+    needs: setup
+    if: needs.setup.outputs.mobile-quickpizza == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      quickpizza:
+        image: ${{ needs.setup.outputs.app-image }}
+        ports:
+          - 3333:3333
+    steps:
+      - uses: actions/checkout@v7
+
+      # The build takes most of this job, so an app that did not change is not built again.
+      # The key must be read before npm ci and the build add files to the folder.
+      - uses: actions/cache/restore@v6
+        id: apk
+        with:
+          path: apps/quickpizza-mobile/build/QuickPizza.apk
+          key: quickpizza-apk-${{ hashFiles('.nvmrc', 'apps/quickpizza-mobile/**', '!apps/quickpizza-mobile/**/*.md') }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      # Before the build: a renamed test id fails here within a minute.
+      - run: npm run typecheck -w mobile
+
+      - uses: actions/setup-java@v6
+        if: steps.apk.outputs.cache-hit != 'true'
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Build the app
+        if: steps.apk.outputs.cache-hit != 'true'
+        working-directory: apps/quickpizza-mobile
+        env:
+          # No Gradle process stays behind to take memory from the emulator.
+          GRADLE_OPTS: -Dorg.gradle.daemon=false
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build:android
+
+      # Saved before the tests, so a re-run after a red test does not build again.
+      - uses: actions/cache/save@v6
+        if: steps.apk.outputs.cache-hit != 'true'
+        with:
+          path: apps/quickpizza-mobile/build/QuickPizza.apk
+          key: ${{ steps.apk.outputs.cache-primary-key }}
+
+      - name: Wait for QuickPizza
+        timeout-minutes: 2
+        run: until curl -sf http://localhost:3333/ > /dev/null; do sleep 2; done
+
+      - name: QuickPizza app tests
+        uses: ./.github/actions/android-emulator
+        with:
+          script: npm run test:quickpizza:android
+
+      - name: Add results to the job page
+        if: ${{ !cancelled() && hashFiles('mobile/reports/quickpizza/summary.md') != '' }}
+        run: cat mobile/reports/quickpizza/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload mobile reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: mobile-quickpizza-reports
+          path: mobile/reports/quickpizza/
           retention-days: 14
 
   perf-smoke:
@@ -338,7 +384,7 @@ jobs:
     # The one required check: green only when every job succeeded or was skipped by its path filter.
     # It lists the good results, not the bad ones: GitHub also sends undocumented results, such as
     # "abandoned" when no runner was free. A new job only needs adding here, never to the ruleset.
-    needs: [commitlint, setup, test, api-python, mobile, perf-smoke]
+    needs: [commitlint, setup, test, api-python, mobile, mobile-quickpizza, perf-smoke]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -357,7 +403,7 @@ jobs:
     # One open issue while the nightly fails: created on the first red night, its text updated on
     # later red nights (an edit sends no notification), closed with a comment when green again.
     # A job that never ran counts as red, by the same rule as ci-gate.
-    needs: [setup, test, api-python, mobile, perf-smoke]
+    needs: [setup, test, api-python, mobile, mobile-quickpizza, perf-smoke]
     if: ${{ !cancelled() && github.event_name == 'schedule' }}
     runs-on: ubuntu-latest
     timeout-minutes: 3

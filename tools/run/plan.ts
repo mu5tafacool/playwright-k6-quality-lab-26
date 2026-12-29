@@ -5,7 +5,7 @@
 import path from 'node:path';
 import { UsageError, type RunOptions, type Suite } from './options';
 
-export type Need = 'app' | 'browser' | 'device' | 'uv' | 'k6';
+export type Need = 'quickpizza' | 'browser' | 'device' | 'apk' | 'uv' | 'k6';
 
 export interface Step {
   runner: 'Playwright' | 'pytest' | 'WebdriverIO' | 'k6';
@@ -34,12 +34,23 @@ const PLAYWRIGHT_PROJECTS: Partial<Record<Suite, string[]>> = {
   tools: ['tools'],
 };
 
+/** One Android run per app: the Sauce Labs demo app and our own QuickPizza app. */
+const MOBILE_RUNS: { suite: Suite; config: string; needs: Need[] }[] = [
+  { suite: 'mobile', config: 'config/wdio.android.conf.ts', needs: ['device'] },
+  {
+    suite: 'app',
+    config: 'config/wdio.quickpizza.android.conf.ts',
+    needs: ['device', 'apk', 'quickpizza'],
+  },
+];
+
 export const RUNNER: Record<Suite, Step['runner']> = {
   ui: 'Playwright',
   api: 'Playwright',
   tools: 'Playwright',
   py: 'pytest',
   mobile: 'WebdriverIO',
+  app: 'WebdriverIO',
   perf: 'k6',
 };
 
@@ -81,8 +92,9 @@ function unsupported(suite: Suite, o: RunOptions): string | undefined {
     return undefined;
   }
   if (o.changed && !PLAYWRIGHT_PROJECTS[suite]) return '--changed works only for ui, api and tools';
-  if (suite === 'mobile' && o.list) return 'WebdriverIO cannot list tests without running them';
-  if (suite === 'mobile' && o.workers) return 'one device runs one test at a time';
+  const onDevice = MOBILE_RUNS.some((run) => run.suite === suite);
+  if (onDevice && o.list) return 'WebdriverIO cannot list tests without running them';
+  if (onDevice && o.workers) return 'one device runs one test at a time';
   return undefined;
 }
 
@@ -94,7 +106,7 @@ function matchingFiles(files: string[], needle: string | undefined): string[] {
 
 /**
  * What a Playwright run needs before it starts. Only ui tests launch a browser (API tests use
- * the HTTP `request` fixture, lint keeps it that way); ui and api both need the app; tools
+ * the HTTP `request` fixture, lint keeps it that way); ui and api both need QuickPizza; tools
  * needs nothing. --list only reads files, and --ui-mode opens its own window first.
  */
 function playwrightNeeds(suites: readonly Suite[], o: RunOptions): Need[] {
@@ -102,7 +114,7 @@ function playwrightNeeds(suites: readonly Suite[], o: RunOptions): Need[] {
   if (o.uiMode) return ['browser'];
   const needs: Need[] = [];
   if (suites.includes('ui')) needs.push('browser');
-  if (suites.some((s) => s !== 'tools')) needs.push('app');
+  if (suites.some((s) => s !== 'tools')) needs.push('quickpizza');
   return needs;
 }
 
@@ -184,27 +196,29 @@ export function buildPlan(o: RunOptions, files: SuiteFiles): Plan {
         ...(o.repeat ? ['--count', String(o.repeat)] : []),
       ],
       cwd: 'api-python',
-      needs: o.list ? ['uv'] : ['uv', 'app'],
+      needs: o.list ? ['uv'] : ['uv', 'quickpizza'],
     });
   }
 
-  if (selected.has('mobile')) {
+  for (const { suite, config, needs } of MOBILE_RUNS) {
+    const files = selected.get(suite);
+    if (!files) continue;
     // WebdriverIO repeats only named spec files, so --repeat names them all when no --file is set.
-    const specs = filtered || o.repeat ? selected.get('mobile')! : [];
+    const specs = filtered || o.repeat ? files : [];
     plan.steps.push({
       runner: 'WebdriverIO',
-      suites: ['mobile'],
+      suites: [suite],
       command: 'npx',
       args: [
         'wdio',
         'run',
-        'config/wdio.android.conf.ts',
+        config,
         ...specs.flatMap((f) => ['--spec', path.relative('mobile', f)]),
         ...(filter ? ['--mochaOpts.grep', `/${filter}/i`] : []),
         ...(o.repeat ? ['--repeat', String(o.repeat)] : []),
       ],
       cwd: 'mobile',
-      needs: ['device'],
+      needs,
     });
   }
 
@@ -215,7 +229,7 @@ export function buildPlan(o: RunOptions, files: SuiteFiles): Plan {
       command: 'k6',
       args: ['run', `perf/${o.profile}.js`],
       cwd: '.',
-      needs: ['k6', 'app'],
+      needs: ['k6', 'quickpizza'],
     });
   }
 

@@ -17,6 +17,7 @@ const files: SuiteFiles = {
   tools: ['tests/tools/triage.spec.ts'],
   py: ['api-python/tests/test_pizza.py', 'api-python/tests/test_ratings.py'],
   mobile: ['mobile/tests/cart.e2e.ts', 'mobile/tests/checkout.e2e.ts'],
+  app: ['mobile/tests/quickpizza/login.e2e.ts', 'mobile/tests/quickpizza/rating.e2e.ts'],
   perf: [],
 };
 
@@ -39,7 +40,7 @@ test.describe('qa: tag list', { tag: [tag.framework] }, () => {
 
 test.describe('qa: options', { tag: [tag.framework] }, () => {
   test('no suite means all suites except load tests', () => {
-    expect(parseOptions([]).suites).toEqual(['ui', 'api', 'tools', 'py', 'mobile']);
+    expect(parseOptions([]).suites).toEqual(['ui', 'api', 'tools', 'py', 'mobile', 'app']);
     expect(parseOptions([]).fromAll).toBe(true);
   });
 
@@ -108,7 +109,7 @@ test.describe('qa: commands per runner', { tag: [tag.framework] }, () => {
       expect.arrayContaining(['tests/ui/user/ratings.spec.ts', 'tests/api/ratings.spec.ts']),
     );
     expect(steps[1].args).toContain('tests/test_ratings.py');
-    expect(skipped.map((s) => s.suite)).toEqual(['tools', 'mobile']);
+    expect(skipped.map((s) => s.suite)).toEqual(['tools', 'mobile', 'app']);
   });
 
   test('a named suite that cannot run is an error, listing what exists', () => {
@@ -125,6 +126,19 @@ test.describe('qa: commands per runner', { tag: [tag.framework] }, () => {
     );
   });
 
+  test('app runs the tests of our own app with its own config', () => {
+    expect(command('app --file login')[0]).toBe(
+      'npx wdio run config/wdio.quickpizza.android.conf.ts --spec tests/quickpizza/login.e2e.ts',
+    );
+    expect(plan('mobile app').steps.map((s) => s.suites)).toEqual([['mobile'], ['app']]);
+    expect(() => plan('app --list')).toThrow(UsageError);
+  });
+
+  test('only our own app needs a build and QuickPizza next to the device', () => {
+    expect(plan('mobile').steps[0]!.needs).toEqual(['device']);
+    expect(plan('app').steps[0]!.needs).toEqual(['device', 'apk', 'quickpizza']);
+  });
+
   test('mobile gets the tag filter as a case-insensitive Mocha grep', () => {
     expect(plan('mobile --tag smoke').steps[0].args).toEqual(
       expect.arrayContaining(['--mochaOpts.grep', '/^(?=.*(?:@smoke)(?!\\w))/i']),
@@ -136,20 +150,20 @@ test.describe('qa: commands per runner', { tag: [tag.framework] }, () => {
     expect(plan('ui --tag cart').steps[0].args).not.toContain('--pass-with-no-tests');
   });
 
-  test('only ui needs a browser; api needs just the app; tools needs nothing', () => {
-    expect(plan('ui').steps[0]!.needs).toEqual(['browser', 'app']);
-    expect(plan('api').steps[0]!.needs).toEqual(['app']);
+  test('only ui needs a browser; api needs just QuickPizza; tools needs nothing', () => {
+    expect(plan('ui').steps[0]!.needs).toEqual(['browser', 'quickpizza']);
+    expect(plan('api').steps[0]!.needs).toEqual(['quickpizza']);
     expect(plan('tools').steps[0]!.needs).toEqual([]);
-    expect(plan('api tools').steps[0]!.needs).toEqual(['app']);
+    expect(plan('api tools').steps[0]!.needs).toEqual(['quickpizza']);
   });
 
-  test('--list needs neither the app nor a device', () => {
+  test('--list needs neither QuickPizza nor a device', () => {
     expect(plan('ui api py --list').steps.flatMap((s) => s.needs)).toEqual(['uv']);
   });
 
-  test('perf runs the chosen k6 profile against the app', () => {
+  test('perf runs the chosen k6 profile against QuickPizza', () => {
     const [step] = plan('perf --profile stress').steps;
     expect([step.command, ...step.args].join(' ')).toBe('k6 run perf/stress.js');
-    expect(step.needs).toEqual(['k6', 'app']);
+    expect(step.needs).toEqual(['k6', 'quickpizza']);
   });
 });

@@ -8,8 +8,9 @@ if git diff --cached --name-only | grep -qE '^(api-python/|tags\.json$)'; then
   npm run lint:py
 fi
 
-# Mobile suite has its own TypeScript settings; check them only when mobile files or tags change.
-if git diff --cached --name-only | grep -qE '^(mobile/|tags\.json$)'; then
+# Mobile suite has its own TypeScript settings; check them only when its files change, or files it
+# imports: the tags, the Expo app's ids, the A/B server, the web suite's users and types.
+if git diff --cached --name-only | grep -qE '^(mobile/|tags\.json$|apps/quickpizza-mobile/(app\.json|src/testIds\.ts)$|tools/ab-server/|src/data/|src/api/types\.ts$)'; then
   npm run typecheck -w mobile
 fi
 

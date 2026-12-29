@@ -189,7 +189,7 @@ export function reportHooks(reportsDir: string, heading: string) {
         lines.push(
           '',
           `Screenshot (\`.png\`) and UI tree (\`.xml\`) of each failure are in \`${shownPath(failuresDir)}/\` ` +
-            '(CI: the `mobile-reports` artifact).',
+            '(CI: the reports artifact of this job).',
         );
       }
       writeFileSync(summaryFile, `${lines.join('\n')}\n`);
