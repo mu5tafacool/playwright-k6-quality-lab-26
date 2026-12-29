@@ -84,7 +84,8 @@ jobs:
       # Its build depends on its own version and on Xcode, so both are in the key.
       - id: xcode
         run: echo "version=$(xcodebuild -version | awk '{print $NF}' | paste -sd- -)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v6
+      - uses: actions/cache/restore@v6
+        id: wda
         with:
           path: mobile/.wda/Build/Products
           key: wda-xcode-${{ steps.xcode.outputs.version }}-${{ hashFiles('node_modules/**/appium-webdriveragent/package.json') }}
@@ -92,6 +93,14 @@ jobs:
       # Starts the simulator first; without a cached WebDriverAgent it also compiles that.
       - name: iOS tests
         run: npm run test:ios
+
+      # Saved after a red test too, so a re-run does not compile it again. Not when the compile
+      # itself failed: then there is no finished build to save.
+      - uses: actions/cache/save@v6
+        if: ${{ !cancelled() && steps.wda.outputs.cache-hit != 'true' && hashFiles('mobile/.wda/Build/Products/*.xctestrun') != '' }}
+        with:
+          path: mobile/.wda/Build/Products
+          key: ${{ steps.wda.outputs.cache-primary-key }}
 
       - name: Add results to the job page
         if: ${{ !cancelled() && hashFiles('mobile/reports/summary.md') != '' }}
