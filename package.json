@@ -8,7 +8,7 @@
     "mobile"
   ],
   "scripts": {
-    "version:set": "npm version --no-git-tag-version --workspaces --include-workspace-root",
+    "version:set": "tsx tools/version/cli.ts",
     "app:up": "docker compose up -d --wait",
     "app:down": "docker compose down",
     "ab:server": "tsx tools/ab-server/cli.ts",
