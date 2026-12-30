@@ -16,23 +16,27 @@ emulator and an iOS simulator. Nothing in this repo touches a real production sy
 ## See it in action
 
 Output of a scheduled nightly run
-([CI #84](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/actions/runs/50024145786)).
+([CI #162](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/actions/runs/52733245821)).
 GitHub shows job summaries only to signed-in users, so they are copied here.
 
-**Pipeline**: four suites run in parallel; `ci-gate` is the one required check, and
+**Pipeline**: five suites run in parallel; `ci-gate` is the one required check, and
 `nightly-report` opens or closes the nightly issue.
 
-![CI pipeline: setup, then test, api-python, mobile and perf-smoke, then ci-gate and nightly-report](docs/images/ci-pipeline.png)
+![CI pipeline: setup, then test, api-python, mobile, mobile-quickpizza and perf-smoke, then ci-gate and nightly-report](docs/images/ci-pipeline.png)
 
-**Playwright**: 103 tests on Chromium, Firefox and WebKit, the slowest steps and tests, failure
+**Playwright**: 119 tests on Chromium, Firefox and WebKit, the slowest steps and tests, failure
 triage, and a known app bug that still reproduces.
 
 <img src="docs/images/ci-test-summary.png" width="720" alt="Playwright job summary: step timeline, slowest steps and tests, failure triage, known issues">
 
-**Android**: every test with its tags and time; ⚠️ rows pass because they confirm a known app
-bug, each linked to its issue.
+**Android, Sauce Labs app**: every test with its tags and time; ⚠️ rows pass because they confirm
+a known app bug, each linked to its issue.
 
-<img src="docs/images/ci-mobile-summary.png" width="720" alt="Android job summary: 13 tests, 3 confirming known app bugs, with tags and durations">
+<img src="docs/images/ci-mobile-summary.png" width="720" alt="Android job summary: 14 tests, 3 confirming known app bugs, with tags and durations">
+
+**Android, our QuickPizza app**: sign-in, recommendation, rating and the A/B test.
+
+<img src="docs/images/ci-quickpizza-app-summary.png" width="720" alt="QuickPizza app job summary: 21 tests passed, with tags and durations">
 
 **k6 smoke**: thresholds and percentiles of the measured journey.
 
