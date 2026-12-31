@@ -25,6 +25,8 @@ export interface RunOptions {
   file?: string;
   repeat?: number;
   workers?: number;
+  /** Run mobile and app on an iOS simulator instead of Android. */
+  ios: boolean;
   headed: boolean;
   debug: boolean;
   uiMode: boolean;
@@ -70,6 +72,7 @@ export function parseOptions(argv: string[]): RunOptions {
         file: { type: 'string', short: 'f' },
         repeat: { type: 'string', short: 'r' },
         workers: { type: 'string', short: 'w' },
+        ios: { type: 'boolean' },
         headed: { type: 'boolean' },
         debug: { type: 'boolean' },
         'ui-mode': { type: 'boolean' },
@@ -95,6 +98,10 @@ export function parseOptions(argv: string[]): RunOptions {
     ? [...ALL_SUITES, ...named.filter((s): s is Suite => s === 'perf')]
     : [...new Set(named as Suite[])];
 
+  if (values.ios && !suites.some((s) => s === 'mobile' || s === 'app')) {
+    throw new UsageError('--ios works only for mobile and app. Example: npm run qa -- app --ios');
+  }
+
   const profile = values.profile ?? 'smoke';
   if (!PERF_PROFILES.includes(profile as PerfProfile)) {
     throw new UsageError(`Unknown --profile "${profile}". Profiles: ${PERF_PROFILES.join(', ')}`);
@@ -109,6 +116,7 @@ export function parseOptions(argv: string[]): RunOptions {
     file: values.file?.trim() || undefined,
     repeat: positiveInt('repeat', values.repeat),
     workers: positiveInt('workers', values.workers),
+    ios: values.ios ?? false,
     headed: values.headed ?? false,
     debug: values.debug ?? false,
     uiMode: values['ui-mode'] ?? false,

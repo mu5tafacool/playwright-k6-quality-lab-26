@@ -5,7 +5,8 @@
 import path from 'node:path';
 import { UsageError, type RunOptions, type Suite } from './options';
 
-export type Need = 'quickpizza' | 'browser' | 'device' | 'apk' | 'uv' | 'k6';
+export type Need =
+  'quickpizza' | 'browser' | 'device' | 'apk' | 'simulator' | 'ios-app' | 'uv' | 'k6';
 
 export interface Step {
   runner: 'Playwright' | 'pytest' | 'WebdriverIO' | 'k6';
@@ -34,13 +35,28 @@ const PLAYWRIGHT_PROJECTS: Partial<Record<Suite, string[]>> = {
   tools: ['tools'],
 };
 
-/** One Android run per app: the Sauce Labs demo app and our own QuickPizza app. */
-const MOBILE_RUNS: { suite: Suite; config: string; needs: Need[] }[] = [
-  { suite: 'mobile', config: 'config/wdio.android.conf.ts', needs: ['device'] },
+interface MobileRun {
+  config: string;
+  needs: Need[];
+}
+
+/** One run per app, the Sauce Labs demo app and our own QuickPizza app: Android, or iOS (--ios). */
+const MOBILE_RUNS: { suite: Suite; android: MobileRun; ios: MobileRun }[] = [
+  {
+    suite: 'mobile',
+    android: { config: 'config/wdio.android.conf.ts', needs: ['device'] },
+    ios: { config: 'config/wdio.ios.conf.ts', needs: ['simulator'] },
+  },
   {
     suite: 'app',
-    config: 'config/wdio.quickpizza.android.conf.ts',
-    needs: ['device', 'apk', 'quickpizza'],
+    android: {
+      config: 'config/wdio.quickpizza.android.conf.ts',
+      needs: ['device', 'apk', 'quickpizza'],
+    },
+    ios: {
+      config: 'config/wdio.quickpizza.ios.conf.ts',
+      needs: ['simulator', 'ios-app', 'quickpizza'],
+    },
   },
 ];
 
@@ -200,9 +216,10 @@ export function buildPlan(o: RunOptions, files: SuiteFiles): Plan {
     });
   }
 
-  for (const { suite, config, needs } of MOBILE_RUNS) {
+  for (const { suite, android, ios } of MOBILE_RUNS) {
     const files = selected.get(suite);
     if (!files) continue;
+    const { config, needs } = o.ios ? ios : android;
     // WebdriverIO repeats only named spec files, so --repeat names them all when no --file is set.
     const specs = filtered || o.repeat ? files : [];
     plan.steps.push({
