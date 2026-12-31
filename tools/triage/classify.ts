@@ -50,6 +50,15 @@ const MESSAGE_RULES: Rule[] = [
       'Re-run once the service is healthy; open a bug only if it repeats on a healthy stack.',
   },
   {
+    // Before the text rules below: axe's own messages contain words such as "duplicate".
+    category: 'product-bug',
+    confidence: 'high',
+    pattern: /accessibility violations on /,
+    reason: 'axe found a WCAG A or AA rule that this screen breaks.',
+    nextStep:
+      'Open an app bug, leave the rule out for that screen and add a known-issue test for it.',
+  },
+  {
     category: 'test-data',
     confidence: 'high',
     pattern: /already (taken|exists)|duplicate|\b409\b|ENOENT.*\.auth/i,

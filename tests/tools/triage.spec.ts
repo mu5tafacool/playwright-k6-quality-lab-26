@@ -50,6 +50,24 @@ test.describe('Triage rules', { tag: [tag.framework] }, () => {
     expect(classify(record).category).toBe('environment');
   });
 
+  test('an accessibility violation is an app bug, whatever words axe uses', () => {
+    const record: TestRecord = {
+      ...byTitle('ratings: listing ratings needs no sign-in'),
+      attempts: [
+        {
+          retry: 0,
+          status: 'failed',
+          durationMs: 5,
+          message:
+            'Error: accessibility violations on http://localhost:3333/:\n' +
+            'duplicate-id-aria (critical): IDs used in ARIA and labels must be unique',
+          snippet: '',
+        },
+      ],
+    };
+    expect(classify(record).category).toBe('product-bug');
+  });
+
   test('different errors on each attempt count as flaky', () => {
     const record: TestRecord = {
       ...byTitle('ratings: listing ratings needs no sign-in'),

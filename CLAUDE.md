@@ -67,7 +67,8 @@ Pick tags by reading what the test checks, not by its file name:
   `login`, `tokens`, `shipping`, `payment`).
 - `smoke` only for the main happy path of an area: about one or two tests per area and suite.
 - `security` when the test checks access, sessions, passwords or sensitive data on screen;
-  `validation` when it checks that wrong or missing input is refused.
+  `validation` when it checks that wrong or missing input is refused; `accessibility` for axe
+  scans. A new screen gets one in `tests/ui/accessibility` with `toHaveNoA11yViolations()`.
 - Never write `known_issue` by hand; the known-issue helpers add it. `framework` is for tests of
   the test tools.
 - Same behaviour, same tags in every suite (the TS and Python API tests mirror each other).

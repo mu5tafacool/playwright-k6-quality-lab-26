@@ -40,6 +40,7 @@
     "mobile:emulator": "emulator -avd \"$(emulator -list-avds | head -n 1)\" -no-snapshot-save"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",

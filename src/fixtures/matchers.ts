@@ -1,5 +1,6 @@
-import { expect as base } from '@playwright/test';
+import { expect as base, type Page } from '@playwright/test';
 import type { PizzaRecommendation } from '../api/types';
+import { findA11yViolations, type A11yScope } from '../utils/a11y';
 
 /** Domain assertions so tests read like business rules. */
 export const expect = base.extend({
@@ -27,6 +28,20 @@ export const expect = base.extend({
       message: () =>
         `vegetarian flag is ${received.vegetarian} but ingredients say ${allVegetarian} ` +
         `for "${received.pizza.name}"`,
+    };
+  },
+
+  /** Scans the current state of the page with axe; open panels and results first. */
+  async toHaveNoA11yViolations(page: Page, scope?: A11yScope) {
+    const violations = await findA11yViolations(page, scope);
+    const pass = violations.length === 0;
+    return {
+      pass,
+      name: 'toHaveNoA11yViolations',
+      message: () =>
+        pass
+          ? `expected accessibility violations on ${page.url()}, found none`
+          : `accessibility violations on ${page.url()}:\n${violations.join('\n')}`,
     };
   },
 });

@@ -57,12 +57,17 @@ a known app bug, each linked to its issue.
   SHA-256, a fresh app per test; Android and iOS both run in CI ([mobile](mobile/README.md))
 - **Negative and security-minded API checks**: cross-user access, token handling, no user
   enumeration on login
+- **Accessibility checks with axe**: six screens against WCAG 2.2 A and AA. Automated rules find
+  only part of the problems; keyboard and screen-reader use still need a manual test
 - **Known app bugs documented as tests** (`test.fail()`, `xfail`, `knownIssue()`): they fail
   loudly once the bug is fixed, and each one links its GitHub issue
   ([#3](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/3),
   [#27](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/27),
   [#28](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/28),
-  [#29](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/29))
+  [#29](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/29),
+  [#71](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/71),
+  [#72](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/72),
+  [#73](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/73))
 - **One command and one tag list for every suite**: `npm run qa -- api py --tag security` runs
   the same selection in Playwright, pytest and WebdriverIO; tags come from one file
   ([tags.json](tags.json)) and a typo fails before anything runs
@@ -150,6 +155,7 @@ npm run qa -- --help                  # every option with examples
 | Security tests of both API suites   | `npm run qa -- api py --tag security`                    |
 | One feature everywhere              | `npm run qa -- all --tag login`                          |
 | AND / OR of tags                    | `npm run qa -- api --tag auth --tag security,validation` |
+| Accessibility scans (axe)           | `npm run qa -- ui --tag accessibility`                   |
 | Leave out known app bugs            | `npm run qa -- mobile --skip-tag known_issue`            |
 | One file, by part of its name       | `npm run qa -- mobile --file cart`                       |
 | Tests whose name contains a text    | `npm run qa -- py --grep vegetarian`                     |
@@ -173,13 +179,13 @@ Every test carries tags from [tags.json](tags.json), the one list all three runn
 Playwright and Mocha match them in the title (`--grep @smoke`), pytest as markers (`-m smoke`).
 Tags were chosen by what each test checks:
 
-| Group    | Tags                                                                        |
-| -------- | --------------------------------------------------------------------------- |
-| Level    | `smoke`: the main flow of each area, fast                                   |
-| Risk     | `security` (access, sessions, card data), `validation` (bad input refused)  |
-| Status   | `known_issue` (open app bug, added by the helper), `framework` (tool tests) |
-| Area     | `auth`, `catalog`, `recommendation`, `ratings`, `admin`, `cart`, `checkout` |
-| Scenario | `registration`, `login`, `tokens`, `shipping`, `payment`                    |
+| Group    | Tags                                                                                                     |
+| -------- | -------------------------------------------------------------------------------------------------------- |
+| Level    | `smoke`: the main flow of each area, fast                                                                |
+| Risk     | `security` (access, sessions, card data), `validation` (bad input refused), `accessibility` (WCAG rules) |
+| Status   | `known_issue` (open app bug, added by the helper), `framework` (tool tests)                              |
+| Area     | `auth`, `catalog`, `recommendation`, `ratings`, `admin`, `cart`, `checkout`                              |
+| Scenario | `registration`, `login`, `tokens`, `shipping`, `payment`                                                 |
 
 A typo cannot slip through: TypeScript only accepts `tag.smoke`-style constants, ESLint checks
 tag strings against the list and pytest runs with `--strict-markers`.
@@ -226,7 +232,7 @@ src/
   flows/        multi-step flows (API sign-in + identity check)
   pages/        page objects on top of BasePage
   reporters/    step timeline reporter
-  utils/        @step decorator, logger, redaction
+  utils/        @step decorator, logger, redaction, axe scan
 tests/
   api/  setup/  tools/  ui/
 api-python/     pytest API suite (client, pydantic models, fixtures)
