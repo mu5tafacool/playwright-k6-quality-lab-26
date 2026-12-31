@@ -13,6 +13,10 @@
       "group": "risk",
       "description": "Wrong, missing or malformed input is refused with a clear answer."
     },
+    "accessibility": {
+      "group": "risk",
+      "description": "People with a disability can use the page: names, labels, titles and contrast."
+    },
     "known_issue": {
       "group": "status",
       "description": "Documents an open app bug and fails until it is fixed. Added by the known-issue helpers, never by hand."
