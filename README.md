@@ -155,6 +155,7 @@ npm run qa -- --help                  # every option with examples
 | Security tests of both API suites   | `npm run qa -- api py --tag security`                    |
 | One feature everywhere              | `npm run qa -- all --tag login`                          |
 | AND / OR of tags                    | `npm run qa -- api --tag auth --tag security,validation` |
+| Our app or the demo app on iOS      | `npm run qa -- app --ios` (or `mobile --ios`)            |
 | Accessibility scans (axe)           | `npm run qa -- ui --tag accessibility`                   |
 | Leave out known app bugs            | `npm run qa -- mobile --skip-tag known_issue`            |
 | One file, by part of its name       | `npm run qa -- mobile --file cart`                       |
@@ -166,8 +167,9 @@ npm run qa -- --help                  # every option with examples
 | See what would run, without running | `npm run qa -- api --tag smoke --list` (or `--dry`)      |
 | k6 load test                        | `npm run qa -- perf --profile load`                      |
 
-`mobile` is the Sauce Labs app and `app` is our own QuickPizza app, both on Android; `app` tests the
-last [build](apps/quickpizza-mobile/README.md#build-and-run), so build again after changing it.
+`mobile` is the Sauce Labs app and `app` is our own QuickPizza app. Both run on Android, or on an iOS
+simulator with `--ios`. `app` tests the last
+[build](apps/quickpizza-mobile/README.md#build-and-run), so build again after changing it.
 
 Suites named on the command line must run: a missing emulator or a wrong file name is an error
 with a hint. Suites that come from `all` are skipped with the reason instead, and the run ends

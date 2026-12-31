@@ -64,7 +64,8 @@ npm run test:ios          # iOS: the same, and starts the simulator itself
 | `npm run test:ios`            | Runs the iOS suite on a simulator                                         |
 | `npm run typecheck -w mobile` | Type check of the mobile workspace                                        |
 
-Select Android tests with the repo's `qa` command (see the root README, "Running tests"):
+Select tests with the repo's `qa` command (see the root README, "Running tests"). It runs on Android;
+add `--ios` for the iOS simulator:
 
 | Goal                               | Command                                                     |
 | ---------------------------------- | ----------------------------------------------------------- |
@@ -73,17 +74,16 @@ Select Android tests with the repo's `qa` command (see the root README, "Running
 | One scenario, without the app bugs | `npm run qa -- mobile --tag payment --skip-tag known_issue` |
 | Tests whose name contains a text   | `npm run qa -- mobile --grep "locked-out"`                  |
 | Flaky check                        | `npm run qa -- mobile --file login --repeat 5`              |
+| Any of these on iOS                | `npm run qa -- mobile --ios --tag smoke`                    |
 
 - Tags sit at the end of each title (`Cart @cart`, `adds a product ... @smoke`), built with
   `tagged()` from `src/tags.ts` and the shared `tags.json`; `--tag` becomes `--mochaOpts.grep`.
 - With more than one device, choose one: `ANDROID_SERIAL=emulator-5554 npm run test:mobile`.
 - iOS uses the iPad mini simulator, because the app cannot close the iPhone keyboard
   ([#51](https://github.com/mu5tafacool/playwright-k6-quality-lab-26/issues/51)). Specs that
-  type nothing also run on an iPhone: `IOS_SIMULATOR="iPhone 17" npm run test:ios -- --spec cart`.
+  type nothing also run on an iPhone: `IOS_SIMULATOR="iPhone 17" npm run qa -- mobile --ios --file cart`.
   With several iOS versions installed, iOS 26 is used, the version CI tests on; to run on another
   one, set `IOS_SIMULATOR` to the simulator's UDID (`xcrun simctl list devices`).
-  Filters go to WebdriverIO directly:
-  `npm run test:ios -- --spec catalog --mochaOpts.grep @smoke`.
 - Tags are written with `tagged()` and `tag.x` only; lint rejects a raw `'@smoke'` string.
 - Appium and WebdriverIO logs go to `mobile/reports/logs/`.
 - A failed test saves a screenshot (`.png`) and the UI tree the locators ran against (`.xml`)
@@ -114,8 +114,7 @@ npm run test:quickpizza:ios       # starts the iPhone 17 Pro simulator itself
 
 For another iPhone, name it: `IOS_SIMULATOR="iPhone 18 Pro" npm run test:quickpizza:ios`.
 
-On Android `npm run qa -- app --tag smoke` takes the same options as the other suites. On iOS filters
-go to WebdriverIO: `npm run test:quickpizza:ios -- --spec rating --mochaOpts.grep @smoke`.
+`npm run qa -- app --tag smoke` takes the same options as the other suites; add `--ios` for iOS.
 Results are in `mobile/reports/quickpizza/`.
 
 - **Setup and checks over the API.** Each test creates its own user, and after a rating it asks the
