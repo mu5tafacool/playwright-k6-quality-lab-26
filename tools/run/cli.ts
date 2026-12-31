@@ -34,6 +34,7 @@ Select
 Run
   -r, --repeat <n>       run each selected test n times (flaky check)  --repeat 10
   -w, --workers <n>      parallel workers (Playwright, pytest)
+      --ios              mobile and app: iOS simulator instead of Android
       --headed           show the browser
       --debug            step through with the Playwright Inspector
       --ui-mode          open Playwright UI mode (watch, time travel)
@@ -48,6 +49,7 @@ Examples
   npm run qa -- api py --tag security           security tests of both API suites
   npm run qa -- ui --file home --headed         one UI file with the browser visible
   npm run qa -- mobile --tag checkout --skip-tag known_issue
+  npm run qa -- app --ios --tag smoke           smoke tests of our app on iOS
   npm run qa -- ui --grep "Love it" --repeat 10 flaky check of one test
   npm run qa -- perf --profile load
 
@@ -101,6 +103,15 @@ async function missing(need: Need): Promise<string | undefined> {
       return existsSync(path.join(root, 'apps/quickpizza-mobile/build/QuickPizza.apk'))
         ? undefined
         : 'the app is not built. In apps/quickpizza-mobile run: npm ci && npm run build:android';
+    case 'simulator':
+      // The run picks and starts the simulator itself; here it only has to be possible.
+      return succeeds('xcrun', ['simctl', 'list', 'devices'])
+        ? undefined
+        : 'iOS tests need macOS with Xcode and an iOS simulator';
+    case 'ios-app':
+      return existsSync(path.join(root, 'apps/quickpizza-mobile/build/QuickPizza.app'))
+        ? undefined
+        : 'the app is not built. In apps/quickpizza-mobile run: npm ci && npm run build:ios';
     case 'uv':
       return succeeds('uv', ['--version'])
         ? undefined

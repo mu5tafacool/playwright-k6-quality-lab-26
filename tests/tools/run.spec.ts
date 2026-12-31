@@ -139,6 +139,21 @@ test.describe('qa: commands per runner', { tag: [tag.framework] }, () => {
     expect(plan('app').steps[0]!.needs).toEqual(['device', 'apk', 'quickpizza']);
   });
 
+  test('--ios runs both apps on a simulator, with the same selection as on Android', () => {
+    expect(command('mobile --ios --file cart')[0]).toBe(
+      'npx wdio run config/wdio.ios.conf.ts --spec tests/cart.e2e.ts',
+    );
+    expect(command('app --ios')[0]).toBe('npx wdio run config/wdio.quickpizza.ios.conf.ts');
+    expect(plan('mobile --ios').steps[0]!.needs).toEqual(['simulator']);
+    expect(plan('app --ios').steps[0]!.needs).toEqual(['simulator', 'ios-app', 'quickpizza']);
+  });
+
+  test('--ios changes only the mobile suites and is refused without one', () => {
+    const others = (args: string) => command(args).filter((line) => !line.includes('wdio'));
+    expect(others('all --ios')).toEqual(others('all'));
+    expect(() => plan('api --ios')).toThrow(/only for mobile and app/);
+  });
+
   test('mobile gets the tag filter as a case-insensitive Mocha grep', () => {
     expect(plan('mobile --tag smoke').steps[0].args).toEqual(
       expect.arrayContaining(['--mochaOpts.grep', '/^(?=.*(?:@smoke)(?!\\w))/i']),
